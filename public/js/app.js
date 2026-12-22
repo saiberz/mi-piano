@@ -1,5 +1,6 @@
 // Mi Piano: hash router + startup.
-import { menu, lessonsList, songsList, stickers, settingsScreen, micTest } from './screens.js';
+import { menu, lessonsList, songsList, stickers, settingsScreen } from './screens.js';
+import { micTest } from './modes/mictest.js';
 import { lessonScreen, songScreen } from './modes/lesson.js';
 import { freePlay, simonGame, practice } from './modes/play.js';
 import { syncInputs } from './input/index.js';

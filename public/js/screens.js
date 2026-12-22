@@ -3,11 +3,9 @@ import { h, topbar, starsRow, bigButton, speak } from './ui.js';
 import { LESSONS, SONGS } from './lessons/data.js';
 import { settings, prog } from './settings.js';
 import { T } from './i18n.js';
-import { NAMES, octave, noteName, color, isBlack } from './notes.js';
+import { octave, noteName, isBlack } from './notes.js';
 import { syncInputs, inputStatus } from './input/index.js';
-import { onMicFrame } from './input/mic.js';
 import { midiDeviceNames } from './input/midi.js';
-import { mountKeyboard } from './keyboard.js';
 
 export function menu(root) {
   const s = settings.get();
@@ -17,7 +15,9 @@ export function menu(root) {
     h('div', { class: 'screen menu' },
       h('header', { class: 'menu-head' },
         h('h1', null, '🎹 ', T.appName),
-        h('a', { class: 'gear', href: '#/ajustes', 'aria-label': T.settings }, '⚙️'),
+        h('span', null,
+          h('a', { class: 'gear', href: '#/mic', 'aria-label': 'Probar el micrófono' }, '🎤'),
+          h('a', { class: 'gear', href: '#/ajustes', 'aria-label': T.settings }, '⚙️')),
       ),
       h('p', { class: 'greet' }, `${T.hello(s.name)} ${T.whatToday}`),
       h('nav', { class: 'tiles' },
@@ -184,40 +184,4 @@ export function settingsScreen(root, signal) {
       ),
     ),
   );
-}
-
-export function micTest(root, signal) {
-  const big = h('div', { class: 'mic-note' }, '…');
-  const hz = h('div', { class: 'mic-hz' });
-  const meter = h('div', { class: 'meter-fill' });
-  const msg = h('p', { class: 'say' }, 'Toca una tecla del piano real');
-  root.append(
-    h('div', { class: 'screen game' },
-      topbar('🎤 Probar el micrófono', '#/ajustes'),
-      h('main', { class: 'stage' },
-        h('div', { class: 'card intro' }, msg, big, hz, h('div', { class: 'meter' }, meter))),
-    ),
-  );
-  mountKeyboard(root.firstChild, signal);
-  if (!settings.get().mic) {
-    msg.textContent = 'El micrófono está apagado. Actívalo en Ajustes.';
-    return;
-  }
-  syncInputs();
-  let last = 0;
-  const off = onMicFrame(({ rms, hz: f, midi, muted }) => {
-    meter.style.width = Math.min(100, rms * 600) + '%';
-    meter.classList.toggle('muted', !!muted);
-    if (midi != null) {
-      big.textContent = `${NAMES[((midi % 12) + 12) % 12]}${octave(midi)}`;
-      big.style.color = color(midi);
-      hz.textContent = `${f.toFixed(1)} Hz`;
-      last = performance.now();
-    } else if (performance.now() - last > 1500) {
-      big.textContent = '…';
-      big.style.color = '';
-      hz.textContent = '';
-    }
-  });
-  signal.addEventListener('abort', off);
 }

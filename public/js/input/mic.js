@@ -56,7 +56,7 @@ function resetState() {
   minRmsSinceEmit = 0;
 }
 
-function threshold() {
+export function threshold() {
   const s = settings.get().micSensitivity; // 0..1, higher = more sensitive
   return 0.04 * (1 - s) + 0.004 * s;
 }

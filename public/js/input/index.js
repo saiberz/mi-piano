@@ -52,6 +52,7 @@ export async function syncInputs() {
     } catch (e) {
       console.warn('mic', e);
       inputStatus.mic = e.name === 'NotAllowedError' ? 'denied' : 'error';
+      inputStatus.micError = `${e.name}: ${e.message}`;
     }
   } else if (!s.mic && micActive()) {
     stopMic();
