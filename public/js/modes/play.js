@@ -40,7 +40,7 @@ export async function simonGame(root, signal) {
         ),
       ),
     );
-    speak('El loro toca notas. ¡Repítelas!');
+    speak(T.parrot);
   });
 
   const seq = [];
@@ -73,7 +73,7 @@ export async function simonGame(root, signal) {
       const record = prog.setSimonBest(reached);
       if (record) confetti();
       const msg = record ? `¡Nuevo récord! ${reached} notas` : `¡Llegaste a ${reached} notas!`;
-      speak(msg);
+      speak(record ? T.record : T.goodTry);
       await new Promise(() => {
         stage.replaceChildren(
           h('div', { class: 'card finish' },

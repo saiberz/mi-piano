@@ -3,6 +3,7 @@ import { settings } from './settings.js';
 import { T } from './i18n.js';
 import { color, char, noteName } from './notes.js';
 import { inputStatus } from './input/index.js';
+import { say } from './voice.js';
 
 export function h(tag, props, ...kids) {
   const el = document.createElement(tag);
@@ -39,31 +40,10 @@ export function sleep(ms, signal) {
   });
 }
 
-// ---- voice (Spanish text-to-speech) ----
-let voice;
-function pickVoice() {
-  if (voice !== undefined || !('speechSynthesis' in window)) return voice;
-  const voices = speechSynthesis.getVoices();
-  if (!voices.length) return undefined;
-  const pref = ['es-MX', 'es-US', 'es-419', 'es-CO', 'es-ES'];
-  voice =
-    pref.map((l) => voices.find((v) => v.lang.replace('_', '-') === l)).find(Boolean) ||
-    voices.find((v) => v.lang.toLowerCase().startsWith('es')) ||
-    null;
-  return voice;
-}
-if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => ((voice = undefined), pickVoice());
-
-export function speak(text) {
-  if (!settings.get().voice || !('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text.replace(/[^\p{L}\p{N}\s¿?¡!,.:-]/gu, ''));
-  u.lang = 'es-MX';
-  const v = pickVoice();
-  if (v) u.voice = v;
-  u.rate = 0.95;
-  u.pitch = 1.1;
-  speechSynthesis.speak(u);
+// ---- voice (pre-recorded clips, see voice.js) ----
+export function speak(texts) {
+  if (!settings.get().voice) return;
+  say(texts);
 }
 
 // ---- confetti ----

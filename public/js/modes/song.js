@@ -88,7 +88,7 @@ export async function playSong(stage, kb, song, signal) {
   }
 
   show();
-  speak(`Vamos a tocar ${song.title}. Toca la tecla que brilla.`);
+  speak(T.letsPlay(song.title));
 
   while (i < notes.length) {
     const { midi } = await nextNote(signal);

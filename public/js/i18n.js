@@ -25,6 +25,10 @@ export const T = {
   locked: 'Termina la lección anterior para abrir esta',
   done: '¡Terminaste!',
   newSticker: '¡Ganaste un sticker!',
+  letsPlay: (title) => `Vamos a tocar ${title}. Toca la tecla que brilla.`,
+  parrot: 'El loro toca notas. ¡Repítelas!',
+  record: '¡Nuevo récord!',
+  goodTry: '¡Buen intento!',
 };
 
 export const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];

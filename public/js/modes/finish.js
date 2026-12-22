@@ -6,8 +6,9 @@ import { T, pick, PRAISE } from '../i18n.js';
 export function finishScreen(stage, { stars, sticker, newSticker, buttons }) {
   fanfare();
   confetti();
-  const msg = `${pick(PRAISE)} ${T.done}`;
-  speak(newSticker ? `${msg} ${T.newSticker}` : msg);
+  const praise = pick(PRAISE);
+  const msg = `${praise} ${T.done}`;
+  speak([praise, T.done, newSticker && T.newSticker]);
   stage.replaceChildren(
     h('div', { class: 'card finish' },
       h('p', { class: 'say' }, msg),

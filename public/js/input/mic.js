@@ -2,6 +2,7 @@
 import { ac, siteIsMakingSound } from '../audio.js';
 import { freqToMidi } from '../notes.js';
 import { settings } from '../settings.js';
+import { isSpeaking } from '../voice.js';
 
 const FRAME = 2048;
 const STABLE_FRAMES = 3; // same note this many frames in a row before it counts
@@ -67,7 +68,7 @@ function tick() {
   for (let i = 0; i < FRAME; i++) sum += buf[i] * buf[i];
   const rms = Math.sqrt(sum / FRAME);
 
-  const speaking = 'speechSynthesis' in window && speechSynthesis.speaking;
+  const speaking = isSpeaking();
   if (siteIsMakingSound() || speaking) {
     resetState();
     frameListeners.forEach((fn) => fn({ rms, hz: 0, midi: null, muted: true }));

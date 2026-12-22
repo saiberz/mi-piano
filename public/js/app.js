@@ -4,6 +4,7 @@ import { lessonScreen, songScreen } from './modes/lesson.js';
 import { freePlay, simonGame, practice } from './modes/play.js';
 import { syncInputs } from './input/index.js';
 import { ac } from './audio.js';
+import { stopVoice } from './voice.js';
 
 const routes = [
   [/^#?\/?$/, menu],
@@ -25,7 +26,7 @@ let ctrl;
 function render() {
   ctrl?.abort();
   ctrl = new AbortController();
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  stopVoice();
   app.replaceChildren();
   const hash = location.hash || '#/';
   for (const [re, screen] of routes) {
