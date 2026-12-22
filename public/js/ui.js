@@ -1,7 +1,7 @@
 // Small DOM helpers, voice, confetti and shared UI pieces.
 import { settings } from './settings.js';
 import { T } from './i18n.js';
-import { color, char, noteName } from './notes.js';
+import { color, char, kidName } from './notes.js';
 import { inputStatus } from './input/index.js';
 import { say } from './voice.js';
 
@@ -79,7 +79,7 @@ export function topbar(title, backHref = '#/') {
 export function noteChip(m, extra = '') {
   return h('span', { class: `chip ${extra}`, style: { '--c': color(m) } },
     h('span', { class: 'chip-emoji' }, char(m).emoji),
-    h('span', { class: 'chip-name' }, noteName(m)),
+    h('span', { class: 'chip-name' }, kidName(m)),
   );
 }
 

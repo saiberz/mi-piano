@@ -17,7 +17,7 @@ export function freePlay(root, signal) {
     const c = char(midi);
     big.replaceChildren(
       h('span', { class: 'big-emoji' }, isBlack(midi) ? '🎶' : c.emoji),
-      h('b', { style: { color: color(midi) } }, noteName(midi)),
+      h('b', { style: { color: color(midi) } }, isBlack(midi) ? 'Tecla negra' : noteName(midi)),
     );
     trail.append(noteChip(midi, 'pop'));
     while (trail.children.length > 12) trail.firstChild.remove();

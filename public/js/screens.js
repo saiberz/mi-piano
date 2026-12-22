@@ -26,6 +26,7 @@ export function menu(root) {
         tile('#/libre', '🎹', T.freePlay, 't3'),
         tile('#/simon', '🦜', T.simon, 't4'),
         tile('#/practica', '🧩', '¿Dónde está?', 't6'),
+        tile('#/rana', '🐸', '¿Qué nota es?', 't7'),
         tile('#/stickers', '⭐', T.stickers, 't5'),
       ),
     ),

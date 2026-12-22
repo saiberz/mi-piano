@@ -29,6 +29,9 @@ export const T = {
   parrot: 'El loro toca notas. ¡Repítelas!',
   record: '¡Nuevo récord!',
   goodTry: '¡Buen intento!',
+  frogQ: '¿En qué nota está la rana?',
+  itIs: (n) => `¡Sí! Es ${n}`,
+  levelUp: '¡Subiste de nivel!',
 };
 
 export const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];

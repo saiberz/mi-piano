@@ -3,7 +3,7 @@
 import { h, sleep, speak, noteChip, hand, bigButton } from '../ui.js';
 import { nextNote, matches } from '../input/index.js';
 import { playNote, successSound, oopsSound } from '../audio.js';
-import { char, color, noteName, pc, hint } from "../notes.js";
+import { char, color, noteName, pc, hint, playedText } from "../notes.js";
 import { prog } from "../settings.js";
 import { PRAISE, TRY_AGAIN, T, pick } from '../i18n.js';
 import { playSong } from './song.js';
@@ -85,7 +85,7 @@ export async function find(stage, kb, step, signal) {
       card.classList.remove('shake');
       void card.offsetWidth;
       card.classList.add('shake');
-      feedback(stage, pick(TRY_AGAIN), "bad");
+      feedback(stage, t.single ? `${playedText(midi)}, busca ${t.label}` : pick(TRY_AGAIN), "bad");
       if (t.single) {
         if (firstTry) prog.practice(pc(t.notes[0]), false);
         kb.refreshLabels();

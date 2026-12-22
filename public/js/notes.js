@@ -52,3 +52,7 @@ export const HINTS = {
   11: 'Si está a la derecha de las tres teclas negras',
 };
 export const hint = (m) => HINTS[pc(m)];
+
+// Names shown to the child: sharps (♯) come later, so a black key is just "negra".
+export const kidName = (m) => (isBlack(m) ? 'negra' : noteName(m));
+export const playedText = (m) => (isBlack(m) ? 'Tocaste una tecla negra' : `Tocaste ${noteName(m)}`);

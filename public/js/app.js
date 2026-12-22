@@ -5,6 +5,7 @@ import { freePlay, simonGame, practice } from './modes/play.js';
 import { syncInputs } from './input/index.js';
 import { ac } from './audio.js';
 import { stopVoice } from './voice.js';
+import { frogGame } from './modes/frog.js';
 
 const routes = [
   [/^#?\/?$/, menu],
@@ -15,6 +16,7 @@ const routes = [
   [/^#\/libre$/, freePlay],
   [/^#\/simon$/, simonGame],
   [/^#\/practica$/, practice],
+  [/^#\/rana$/, frogGame],
   [/^#\/stickers$/, stickers],
   [/^#\/ajustes$/, settingsScreen],
   [/^#\/mic$/, micTest],

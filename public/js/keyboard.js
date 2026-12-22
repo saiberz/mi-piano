@@ -1,6 +1,6 @@
 // On-screen piano matching the real keyboard's range (35 keys by default).
 import { h } from './ui.js';
-import { isBlack, noteName, color, pc } from './notes.js';
+import { isBlack, noteName, kidName, color, pc } from './notes.js';
 import { settings, prog, MASTERED } from "./settings.js";
 import { playNote } from './audio.js';
 import { emit, onNote } from './input/index.js';
@@ -53,6 +53,20 @@ export function createKeyboard({ low, count, labels = "auto", onPress }) {
     setTimeout(() => el.classList.remove('down'), 220);
   }
 
+  // A note heard from the real piano (mic/USB): the key lights up in its color and a name bubble pops out.
+  function showPlayed(m) {
+    const el = keys.get(m);
+    if (!el) return;
+    el.querySelector('.played')?.remove();
+    el.classList.remove('heard');
+    void el.offsetWidth;
+    el.classList.add('heard');
+    el.style.setProperty('--hc', isBlack(m) ? '#8b5cf6' : color(m));
+    const bubble = h('span', { class: 'played', style: { '--hc': isBlack(m) ? '#6c3ce0' : color(m) } }, kidName(m));
+    el.append(bubble);
+    setTimeout(() => { bubble.remove(); el.classList.remove('heard'); }, 2500);
+  }
+
   function flash(m, cls) {
     const el = keys.get(m);
     if (!el) return;
@@ -77,7 +91,7 @@ export function createKeyboard({ low, count, labels = "auto", onPress }) {
     if (!any && targets.length && !allOctaves) highlight(targets, { allOctaves: true });
   }
 
-  return { el: root, press, flash, highlight, refreshLabels, has: (m) => keys.has(m) };
+  return { el: root, press, flash, highlight, refreshLabels, showPlayed, has: (m) => keys.has(m) };
 }
 
 // Keyboard wired to sound + the input bus. Shows presses coming from mic/MIDI too.
@@ -96,10 +110,10 @@ export function mountKeyboard(container, signal, { big = false } = {}) {
   container.append(wrap);
   const off = onNote((e) => {
     if (e.source === 'touch') return;
-    if (kb.has(e.midi)) kb.press(e.midi);
+    if (kb.has(e.midi)) kb.showPlayed(e.midi);
     else {
       // real keyboard octave differs: light the same note name on screen
-      for (let m = e.midi % 12; m < 128; m += 12) if (kb.has(m)) { kb.press(m); break; }
+      for (let m = e.midi % 12; m < 128; m += 12) if (kb.has(m)) { kb.showPlayed(m); break; }
     }
   });
   signal.addEventListener('abort', off);

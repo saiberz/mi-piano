@@ -3,6 +3,7 @@ import { h, sleep, speak, noteChip, bigButton } from '../ui.js';
 import { nextNote, matches } from '../input/index.js';
 import { playNote, oopsSound, successSound } from '../audio.js';
 import { T } from '../i18n.js';
+import { noteName, playedText } from '../notes.js';
 
 const BEAT = 0.5; // seconds per beat when the site plays the song
 
@@ -25,6 +26,7 @@ export async function playSong(stage, kb, song, signal) {
   const lyric = h('p', { class: 'lyric' });
   const row = h('div', { class: 'chips song-row' });
   const counter = h('span', { class: 'counter' });
+  const tip = h('p', { class: 'song-tip' });
 
   async function demo() {
     if (demoing) return;
@@ -56,6 +58,7 @@ export async function playSong(stage, kb, song, signal) {
       h('div', { class: 'song-head' }, h('span', { class: 'big-emoji small' }, song.emoji), h('b', null, song.title), counter),
       lyric,
       row,
+      tip,
       h('div', { class: 'row' }, listenBtn, restartBtn),
     ),
   );
@@ -96,12 +99,14 @@ export async function playSong(stage, kb, song, signal) {
     const n = notes[i];
     if (matches(midi, [n.m])) {
       kb.flash(midi, 'ok');
+      tip.textContent = '';
       i++;
       if (i < notes.length) show();
     } else {
       mistakes++;
       kb.flash(midi, 'bad');
       oopsSound();
+      tip.textContent = `${playedText(midi)}, ahora va ${noteName(n.m)}`;
       const cur = row.querySelector('.chip.current');
       cur?.classList.remove('shake');
       void cur?.offsetWidth;

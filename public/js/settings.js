@@ -56,6 +56,10 @@ export const prog = {
     }
     return false;
   },
+  setValue(k, v) {
+    progress[k] = v;
+    saveProgress();
+  },
   mastery: (pcNum) => progress.mastery?.[pcNum] || 0,
   // ok=true: one more correct answer; ok=false: a mistake on this note brings its label back.
   practice(pcNum, ok) {
