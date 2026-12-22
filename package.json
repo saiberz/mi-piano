@@ -1,0 +1,12 @@
+{
+  "name": "mi-piano",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sitio en español para aprender piano, servido en la red local",
+  "scripts": {
+    "start": "node server.mjs",
+    "certs": "bash scripts/setup-certs.sh",
+    "icons": "node scripts/make-icons.mjs"
+  }
+}

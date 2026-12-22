@@ -1,0 +1,51 @@
+// Mi Piano: hash router + startup.
+import { menu, lessonsList, songsList, stickers, settingsScreen, micTest } from './screens.js';
+import { lessonScreen, songScreen } from './modes/lesson.js';
+import { freePlay, simonGame, practice } from './modes/play.js';
+import { syncInputs } from './input/index.js';
+import { ac } from './audio.js';
+
+const routes = [
+  [/^#?\/?$/, menu],
+  [/^#\/lecciones$/, lessonsList],
+  [/^#\/leccion\/([\w-]+)$/, lessonScreen],
+  [/^#\/canciones$/, songsList],
+  [/^#\/cancion\/([\w-]+)$/, songScreen],
+  [/^#\/libre$/, freePlay],
+  [/^#\/simon$/, simonGame],
+  [/^#\/practica$/, practice],
+  [/^#\/stickers$/, stickers],
+  [/^#\/ajustes$/, settingsScreen],
+  [/^#\/mic$/, micTest],
+];
+
+const app = document.getElementById('app');
+let ctrl;
+
+function render() {
+  ctrl?.abort();
+  ctrl = new AbortController();
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  app.replaceChildren();
+  const hash = location.hash || '#/';
+  for (const [re, screen] of routes) {
+    const m = hash.match(re);
+    if (!m) continue;
+    Promise.resolve(screen(app, ctrl.signal, ...m.slice(1))).catch((e) => {
+      if (e?.name !== 'AbortError') console.error(e);
+    });
+    window.scrollTo(0, 0);
+    return;
+  }
+  location.hash = '#/';
+}
+
+window.addEventListener('hashchange', render);
+render();
+
+// Browsers only allow audio/mic after a tap: unlock on the first touch.
+window.addEventListener('pointerdown', () => { ac(); syncInputs(); }, { once: true, capture: true });
+
+if ('serviceWorker' in navigator && window.isSecureContext && location.hostname !== 'localhost') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}

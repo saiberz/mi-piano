@@ -1,0 +1,77 @@
+// Settings and progress, saved in the browser (localStorage).
+
+const SKEY = 'mipiano.settings';
+const PKEY = 'mipiano.progress';
+
+const DEFAULTS = {
+  name: '',
+  lowNote: 45, // lowest key of the real keyboard (45 = La2). 35 keys from La2 end at Sol5.
+  keyCount: 35,
+  labels: "auto", // note names on screen keys: "auto" (fade as he learns) | "always" | "never"
+  voice: true,
+  mic: false,
+  midi: false,
+  exactOctave: false, // false: any Do counts as Do (better for mic and toy keyboards)
+  micSensitivity: 0.6,
+};
+
+function load(key, fallback) {
+  try {
+    return { ...fallback, ...JSON.parse(localStorage.getItem(key) || '{}') };
+  } catch {
+    return { ...fallback };
+  }
+}
+
+let current = load(SKEY, DEFAULTS);
+
+export const settings = {
+  get: () => current,
+  set(patch) {
+    current = { ...current, ...patch };
+    localStorage.setItem(SKEY, JSON.stringify(current));
+    window.dispatchEvent(new CustomEvent('settings-changed', { detail: current }));
+  },
+};
+
+let progress = load(PKEY, { lessons: {}, songs: {}, simonBest: 0, mastery: {} });
+const saveProgress = () => localStorage.setItem(PKEY, JSON.stringify(progress));
+
+// Correct answers in a row (roughly) per note name; at MASTERED the screen label hides.
+export const MASTERED = 8;
+
+export const prog = {
+  get: () => progress,
+  stars: (kind, id) => progress[kind]?.[id] || 0,
+  setStars(kind, id, stars) {
+    progress[kind] = progress[kind] || {};
+    progress[kind][id] = Math.max(progress[kind][id] || 0, stars);
+    localStorage.setItem(PKEY, JSON.stringify(progress));
+  },
+  setSimonBest(n) {
+    if (n > (progress.simonBest || 0)) {
+      progress.simonBest = n;
+      localStorage.setItem(PKEY, JSON.stringify(progress));
+      return true;
+    }
+    return false;
+  },
+  mastery: (pcNum) => progress.mastery?.[pcNum] || 0,
+  // ok=true: one more correct answer; ok=false: a mistake on this note brings its label back.
+  practice(pcNum, ok) {
+    progress.mastery = progress.mastery || {};
+    const n = progress.mastery[pcNum] || 0;
+    progress.mastery[pcNum] = ok ? Math.min(n + 1, MASTERED + 4) : Math.max(0, Math.min(n, MASTERED) - 3);
+    saveProgress();
+  },
+  reset() {
+    progress = { lessons: {}, songs: {}, simonBest: 0, mastery: {} };
+    localStorage.setItem(PKEY, JSON.stringify(progress));
+  },
+};
+
+export function starsFor(mistakes) {
+  if (mistakes <= 2) return 3;
+  if (mistakes <= 6) return 2;
+  return 1;
+}
