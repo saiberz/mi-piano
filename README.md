@@ -26,5 +26,7 @@ To set up the tablet, open `http://<mac-ip>:8080/` on it. That page downloads th
 ## Hosted
 Any static host works (e.g. GitHub Pages serving `public/`): it has HTTPS, so the mic and MIDI work with no certificate setup.
 
+Each deploy stamps a version (deploy number, date, commit). It shows in ⚙️ Ajustes; running locally it says `local`.
+
 ## Tablet (Android + Family Link)
 Family Link → Chrome → **Only allow approved sites** → add the site's URL. Then in Chrome: ⋮ → **Add to Home screen**.

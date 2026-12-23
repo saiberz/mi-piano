@@ -186,6 +186,7 @@ h1, h2, h3 { margin: 0; }
 .opt input[type=checkbox] { width: 28px; height: 28px; accent-color: var(--purple); flex: none; }
 .opt input[type=text], .opt select { font: inherit; font-size: 19px; padding: 10px; border-radius: 12px; border: 2px solid #ddd; font-weight: 400; }
 .hint { opacity: .65; margin: 0; }
+.version { font-size: 14px; text-align: center; margin-top: 14px; }
 .status-line { background: #f5f3ff; border-radius: 12px; padding: 10px 14px; line-height: 1.6; }
 .warn { color: #b45309; font-weight: 700; }
 .gate { position: relative; overflow: hidden; touch-action: none; }

@@ -6,6 +6,7 @@ import { T } from './i18n.js';
 import { octave, noteName, isBlack } from './notes.js';
 import { syncInputs, inputStatus } from './input/index.js';
 import { midiDeviceNames } from './input/midi.js';
+import { VERSION } from './version.js';
 
 export function menu(root) {
   const s = settings.get();
@@ -102,6 +103,8 @@ export function stickers(root) {
 }
 
 // ---- Parent area ----
+const versionLine = () => h('p', { class: 'hint version' }, `Versión: ${VERSION}`);
+
 function parentGate(root) {
   let timer;
   const bar = h('div', { class: 'gate-bar' });
@@ -127,6 +130,7 @@ function parentGate(root) {
         h('p', null, 'Mantén presionado el botón 3 segundos.'),
         h('button', { class: 'btn primary gate', onPointerdown: start, onPointerup: stop, onPointerleave: stop, onPointercancel: stop },
           '🔒 Mantener', bar),
+        versionLine(),
       ),
     ),
   );
@@ -194,6 +198,7 @@ export function settingsScreen(root, signal) {
         bigButton('🗑️ Borrar progreso y stickers', () => {
           if (confirm('¿Borrar todo el progreso?')) prog.reset();
         }, 'danger small'),
+        versionLine(),
       ),
     ),
   );
