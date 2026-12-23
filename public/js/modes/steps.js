@@ -1,7 +1,7 @@
 // Lesson building blocks. Each step renders into `stage`, uses keyboard `kb`,
 // and resolves with the number of mistakes.
 import { h, sleep, speak, noteChip, hand, bigButton } from '../ui.js';
-import { nextNote, matches } from '../input/index.js';
+import { createJudge } from '../input/judge.js';
 import { playNote, successSound, oopsSound } from '../audio.js';
 import { char, color, noteName, pc, hint, playedText } from "../notes.js";
 import { prog } from "../settings.js";
@@ -48,6 +48,7 @@ export async function intro(stage, kb, step, signal) {
 }
 
 export async function find(stage, kb, step, signal) {
+  const judge = createJudge(signal);
   let mistakes = 0;
   let prev;
   const rounds = step.rounds || 6;
@@ -66,8 +67,8 @@ export async function find(stage, kb, step, signal) {
     kb.highlight(step.hint ? t.notes : [], { allOctaves: !t.single });
     let firstTry = true;
     for (;;) {
-      const { midi } = await nextNote(signal);
-      if (matches(midi, t.notes)) {
+      const { midi, ok } = await judge.next(() => t.notes);
+      if (allRight) {
         kb.flash(midi, "ok");
         if (t.single && firstTry && !step.hint) {
           prog.practice(pc(t.notes[0]), true);
@@ -102,6 +103,7 @@ export async function find(stage, kb, step, signal) {
 }
 
 export async function simon(stage, kb, step, signal) {
+  const judge = createJudge(signal);
   let mistakes = 0;
   const seq = [];
   let len = step.start || 2;
@@ -121,15 +123,15 @@ export async function simon(stage, kb, step, signal) {
     }
     title.textContent = `👉 ${T.yourTurn}`;
     speak(T.yourTurn);
-    let ok = true;
+    let allRight = true;
     for (let i = 0; i < seq.length; i++) {
-      const { midi } = await nextNote(signal);
-      if (matches(midi, [seq[i]])) {
+      const { midi, ok } = await judge.next(() => [seq[i]]);
+      if (ok) {
         kb.flash(midi, 'ok');
         row.children[i].replaceWith(noteChip(seq[i], 'pop'));
       } else {
         mistakes++;
-        ok = false;
+        allRight = false;
         kb.flash(midi, 'bad');
         oopsSound();
         feedback(stage, '¡Casi! Escucha otra vez', 'bad');
@@ -137,7 +139,7 @@ export async function simon(stage, kb, step, signal) {
         break;
       }
     }
-    if (ok) {
+    if (allRight) {
       successSound();
       feedback(stage, pick(PRAISE), 'good');
       await sleep(1100, signal);

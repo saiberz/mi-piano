@@ -3,6 +3,7 @@
 import { h, topbar, bigButton } from '../ui.js';
 import { settings } from '../settings.js';
 import { syncInputs, inputStatus, onNote } from '../input/index.js';
+import { midiConnected } from '../input/midi.js';
 import { onMicFrame, micActive, threshold } from '../input/mic.js';
 import { ac } from '../audio.js';
 import { mountKeyboard } from '../keyboard.js';
@@ -57,6 +58,7 @@ export function micTest(root, signal) {
   const chips = targets.map((m) => h('span', { class: 'test-chip', style: { '--c': color(m) } }, NAMES[pc(m)]));
   s4.body.append(
     h('p', null, 'Toca en el piano cada nota, una por una, sin prisa. Cada nota reconocida se pone de color.'),
+    midiConnected() && h('p', { class: 'warn' }, 'Hay un piano conectado por USB: mientras siga conectado, los juegos usan el cable y no el micrófono.'),
     big, hz, h('div', { class: 'chips' }, chips));
 
   stage.replaceChildren(h('div', { class: 'card checks' }, s1.el, s2.el, s3.el, s4.el));

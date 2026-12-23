@@ -1,6 +1,6 @@
 // Guided song: the next key glows and the song waits until he plays the right note.
 import { h, sleep, speak, noteChip, bigButton } from '../ui.js';
-import { nextNote, matches } from '../input/index.js';
+import { createJudge } from '../input/judge.js';
 import { playNote, oopsSound, successSound } from '../audio.js';
 import { T } from '../i18n.js';
 import { noteName, playedText } from '../notes.js';
@@ -19,6 +19,7 @@ export function flatten(song) {
 
 export async function playSong(stage, kb, song, signal) {
   const notes = flatten(song);
+  const judge = createJudge(signal);
   let mistakes = 0;
   let demoing = false;
   let i = 0;
@@ -94,10 +95,9 @@ export async function playSong(stage, kb, song, signal) {
   speak(T.letsPlay(song.title));
 
   while (i < notes.length) {
-    const { midi } = await nextNote(signal);
-    if (demoing) continue;
+    const { midi, ok } = await judge.next(() => [notes[i].m], { paused: () => demoing });
     const n = notes[i];
-    if (matches(midi, [n.m])) {
+    if (ok) {
       kb.flash(midi, 'ok');
       tip.textContent = '';
       i++;

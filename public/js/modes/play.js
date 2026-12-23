@@ -1,6 +1,7 @@
 // Free play and the endless "Simón dice" game.
 import { h, sleep, speak, noteChip, bigButton, confetti } from '../ui.js';
-import { onNote, nextNote, matches } from '../input/index.js';
+import { onNote } from '../input/index.js';
+import { createJudge } from '../input/judge.js';
 import { playNote, successSound, oopsSound } from '../audio.js';
 import { char, color, noteName, isBlack, WHITE_C4_C5 } from '../notes.js';
 import { prog, MASTERED } from "../settings.js";
@@ -43,6 +44,7 @@ export async function simonGame(root, signal) {
     speak(T.parrot);
   });
 
+  const judge = createJudge(signal);
   const seq = [];
   for (;;) {
     seq.push(pick(pool));
@@ -60,8 +62,8 @@ export async function simonGame(root, signal) {
     }
     title.textContent = `👉 ${T.yourTurn}`;
     for (let i = 0; i < seq.length; i++) {
-      const { midi } = await nextNote(signal);
-      if (matches(midi, [seq[i]])) {
+      const { midi, ok } = await judge.next(() => [seq[i]]);
+      if (ok) {
         kb.flash(midi, 'ok');
         row.children[i].replaceWith(noteChip(seq[i], 'pop'));
         continue;

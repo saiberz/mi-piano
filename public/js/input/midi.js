@@ -2,17 +2,29 @@
 let access;
 let onNoteCb;
 
+const BOUNCE_MS = 60; // worn contacts can send one press twice
+const lastPress = new Map();
+
 export const midiActive = () => !!access;
 
 export function midiDeviceNames() {
   return access ? [...access.inputs.values()].map((i) => i.name) : [];
 }
 
+// Is a real USB piano plugged in? (Some systems list virtual ports that aren't one.)
+export function midiConnected() {
+  return !!access && [...access.inputs.values()].some((i) => i.state === 'connected' && !/through|virtual|iac/i.test(i.name || ''));
+}
+
 function attach() {
   for (const input of access.inputs.values()) {
     input.onmidimessage = (e) => {
       const [status, note, velocity] = e.data;
-      if ((status & 0xf0) === 0x90 && velocity > 0) onNoteCb?.(note);
+      if ((status & 0xf0) !== 0x90 || velocity === 0) return;
+      const now = performance.now();
+      const bounce = now - (lastPress.get(note) ?? -Infinity) < BOUNCE_MS;
+      lastPress.set(note, now);
+      if (!bounce) onNoteCb?.(note);
     };
   }
 }
