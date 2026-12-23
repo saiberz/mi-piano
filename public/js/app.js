@@ -8,6 +8,7 @@ import { syncInputs } from './input/index.js';
 import { ac } from './audio.js';
 import { stopVoice } from './voice.js';
 import { frogGame } from './modes/frog.js';
+import { readGame } from './modes/read.js';
 import { cheatsheet } from './cheatsheet.js';
 
 const routes = [
@@ -22,6 +23,7 @@ const routes = [
   [/^#\/simon$/, simonGame],
   [/^#\/practica$/, practice],
   [/^#\/rana$/, frogGame],
+  [/^#\/leer$/, readGame],
   [/^#\/stickers$/, stickers],
   [/^#\/ajustes$/, settingsScreen],
   [/^#\/mic$/, micTest],

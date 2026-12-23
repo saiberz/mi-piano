@@ -47,7 +47,10 @@ export async function songStep(root, signal, id, num) {
   prog.finishSongStep(id, n);
   const hadSticker = prog.stars('songs', id) > 0;
   const scored = mistakes !== null;
-  if (scored) prog.setStars('songs', id, starsFor(mistakes));
+  if (scored) {
+    prog.setStars('songs', id, starsFor(mistakes));
+    prog.songPlayed(id, mistakes);
+  }
   const next = STEPS[n];
   finishScreen(stage, {
     stars: scored ? starsFor(mistakes) : null,

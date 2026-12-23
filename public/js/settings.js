@@ -35,7 +35,7 @@ export const settings = {
   },
 };
 
-const NO_PROGRESS = () => ({ lessons: {}, songs: {}, simonBest: 0, mastery: {}, songPath: {}, songPart: {}, reading: {} });
+const NO_PROGRESS = () => ({ lessons: {}, songs: {}, simonBest: 0, mastery: {}, songPath: {}, songPart: {}, reading: {}, songReview: {} });
 let progress = load(PKEY, NO_PROGRESS());
 const saveProgress = () => localStorage.setItem(PKEY, JSON.stringify(progress));
 
@@ -44,6 +44,15 @@ export const MASTERED = 8;
 
 // Written notes: right answers needed to hide a note's name, then its color.
 const READ_LEVELS = [0, 15, 35];
+
+// Days before a finished song is suggested again; longer each time he still remembers it.
+const REVIEW_DAYS = [2, 5, 14];
+const DAY = 24 * 60 * 60 * 1000;
+// How overdue a song is, in ms (negative: not yet). Songs finished before this existed are due.
+const overdue = (id, now) => {
+  const r = progress.songReview[id];
+  return r ? now - r.last - REVIEW_DAYS[r.box] * DAY : now;
+};
 
 export const prog = {
   get: () => progress,
@@ -69,6 +78,19 @@ export const prog = {
   songSteps: (id) => Math.max(progress.songPath[id] || 0, progress.songs[id] ? 3 : 0),
   finishSongStep(id, n) {
     progress.songPath[id] = Math.max(progress.songPath[id] || 0, n);
+    saveProgress();
+  },
+  // The finished song that most needs a review, or null.
+  dueSong(now = Date.now()) {
+    const due = Object.keys(progress.songs).filter((id) => progress.songs[id] > 0 && overdue(id, now) >= 0);
+    return due.sort((a, b) => overdue(b, now) - overdue(a, now))[0] || null;
+  },
+  songPlayed(id, mistakes, now = Date.now()) {
+    const r = progress.songReview[id];
+    let box = r?.box || 0;
+    if (mistakes > 6) box = 0;
+    else if (r && overdue(id, now) >= 0) box = Math.min(box + 1, REVIEW_DAYS.length - 1);
+    progress.songReview[id] = { last: now, box };
     saveProgress();
   },
   songPart: (id) => progress.songPart[id] || 0,

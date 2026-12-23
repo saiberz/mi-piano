@@ -358,3 +358,7 @@ h1, h2, h3 { margin: 0; }
 .staff-note.done { opacity: .3; }
 .staff-name { font-size: 19px; font-weight: 900; text-anchor: middle; fill: var(--ink); }
 .staff-q { font-size: 28px; font-weight: 900; text-anchor: middle; fill: var(--purple); }
+
+.t8 { background: linear-gradient(135deg, #38bdf8, #4361ee); }
+.review { background: #fff8db; box-shadow: 0 0 0 4px #fbbf24, 0 6px 16px #0002; }
+.lyric:empty { display: none; }

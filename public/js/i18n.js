@@ -37,6 +37,9 @@ export const T = {
   songParts: 'Primero toca el loro. Después tocas tú',
   songRead: 'Mira las notas y toca la canción. Si te pierdes, yo te ayudo',
   songMagic: 'Algunas notas se esconden. ¡Tócalas de memoria! Si no te acuerdas, toca los ojos',
+  readTitle: 'Lee y toca',
+  readGame: 'Lee las notas y tócalas en tu piano',
+  remember: '¿Te acuerdas de esta canción?',
   levelUp: '¡Subiste de nivel!',
 };
 

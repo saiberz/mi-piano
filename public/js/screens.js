@@ -1,6 +1,6 @@
 // Menu, lists, stickers, parent settings and mic test.
 import { h, topbar, starsRow, bigButton, speak } from './ui.js';
-import { LESSONS, SONGS } from './lessons/data.js';
+import { LESSONS, SONGS, songById } from './lessons/data.js';
 import { settings, prog } from './settings.js';
 import { T } from './i18n.js';
 import { octave, noteName, isBlack } from './notes.js';
@@ -27,6 +27,7 @@ export function menu(root) {
         tile('#/simon', '🦜', T.simon, 't4'),
         tile('#/practica', '🧩', '¿Dónde está?', 't6'),
         tile('#/rana', '🐸', '¿Qué nota es?', 't7'),
+        tile('#/leer', '📖', T.readTitle, 't8'),
         tile('#/stickers', '⭐', T.stickers, 't5'),
       ),
     ),
@@ -59,10 +60,15 @@ export function lessonsList(root) {
 }
 
 export function songsList(root) {
+  const due = songById(prog.dueSong());
   root.append(
     h('div', { class: 'screen list' },
       topbar(`🎵 ${T.songs}`),
       h('div', { class: 'cards' },
+        due && h('a', { class: 'item review', href: `#/cancion/${due.id}/3` },
+          h('span', { class: 'item-emoji' }, due.emoji),
+          h('span', { class: 'item-title' }, T.remember, h('small', null, due.title)),
+          h('span', { class: 'item-emoji' }, '💭')),
         SONGS.map((s) =>
           h('a', { class: 'item', href: `#/cancion/${s.id}` },
             h('span', { class: 'item-emoji' }, s.emoji),
