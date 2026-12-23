@@ -71,7 +71,7 @@ export function songsList(root) {
           )),
         h('a', { class: 'item print-link', href: '#/hoja' },
           h('span', { class: 'item-emoji' }, '🖨️'),
-          h('span', { class: 'item-title' }, 'Imprimir todas las canciones', h('small', null, 'Hoja A4 para tocar sin pantalla'))),
+          h('span', { class: 'item-title' }, 'Imprimir canciones', h('small', null, 'Una hoja A4 por canción para tocar sin pantalla'))),
       ),
     ),
   );
