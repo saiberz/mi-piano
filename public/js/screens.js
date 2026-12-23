@@ -175,6 +175,10 @@ export function settingsScreen(root, signal) {
           h('select', { onChange: (e) => set({ labels: e.target.value }) },
             [['auto', 'Se esconden cuando aprende cada nota (recomendado)'], ['always', 'Siempre visibles'], ['never', 'Nunca']]
               .map(([v, l]) => h('option', { value: v, selected: v === s.labels }, l)))),
+        h('label', { class: 'opt col' }, 'Notas de las canciones en el pentagrama',
+          h('select', { onChange: (e) => set({ notation: e.target.value }) },
+            [['auto', 'Pierden el nombre y el color cuando aprende a leerlas (recomendado)'], ['color', 'Siempre con color y nombre']]
+              .map(([v, l]) => h('option', { value: v, selected: v === s.notation }, l)))),
         check('exactOctave', 'Exigir la octava exacta (si no, cualquier Do vale como Do)'),
 
         h('h3', null, 'Otros'),

@@ -8,6 +8,7 @@ const DEFAULTS = {
   lowNote: 45, // lowest key of the real keyboard (45 = La2). 35 keys from La2 end at Sol5.
   keyCount: 35,
   labels: "auto", // note names on screen keys: "auto" (fade as he learns) | "always" | "never"
+  notation: 'auto', // written notes: "auto" (names, then colors, fade as he learns) | "color"
   voice: true,
   mic: false,
   midi: false,
@@ -34,12 +35,15 @@ export const settings = {
   },
 };
 
-const NO_PROGRESS = () => ({ lessons: {}, songs: {}, simonBest: 0, mastery: {}, songPath: {}, songPart: {} });
+const NO_PROGRESS = () => ({ lessons: {}, songs: {}, simonBest: 0, mastery: {}, songPath: {}, songPart: {}, reading: {} });
 let progress = load(PKEY, NO_PROGRESS());
 const saveProgress = () => localStorage.setItem(PKEY, JSON.stringify(progress));
 
 // Correct answers in a row (roughly) per note name; at MASTERED the screen label hides.
 export const MASTERED = 8;
+
+// Written notes: right answers needed to hide a note's name, then its color.
+const READ_LEVELS = [0, 15, 35];
 
 export const prog = {
   get: () => progress,
@@ -70,6 +74,24 @@ export const prog = {
   songPart: (id) => progress.songPart[id] || 0,
   setSongPart(id, n) {
     progress.songPart[id] = n;
+    saveProgress();
+  },
+  // 0: color and name, 1: only color, 2: black note
+  readLevel(midi) {
+    const n = progress.reading[midi]?.n || 0;
+    return n >= READ_LEVELS[2] ? 2 : n >= READ_LEVELS[1] ? 1 : 0;
+  },
+  // Two mistakes in a row on a note bring back its color or name.
+  practiceReading(midi, ok) {
+    const r = progress.reading[midi] || { n: 0, misses: 0 };
+    if (ok) {
+      r.n = Math.min(r.n + 1, READ_LEVELS[2] + 4);
+      r.misses = 0;
+    } else if (++r.misses >= 2) {
+      r.n = READ_LEVELS[Math.max(0, this.readLevel(midi) - 1)];
+      r.misses = 0;
+    }
+    progress.reading[midi] = r;
     saveProgress();
   },
   mastery: (pcNum) => progress.mastery?.[pcNum] || 0,

@@ -5,7 +5,8 @@ import { playNote, oopsSound, successSound } from '../audio.js';
 import { stopVoice } from '../voice.js';
 import { T } from '../i18n.js';
 import { noteName, playedText, hint } from '../notes.js';
-import { createChips } from '../chips.js';
+import { prog } from '../settings.js';
+import { createStaff } from '../staff.js';
 
 const BEAT = 0.5; // seconds per beat when the site plays the song
 const HINT_MS = 5000; // stuck this long: say where the note lives
@@ -48,7 +49,7 @@ function songCard(stage, song, notes, { subtitle, hidden = new Set() }) {
         first = notes.findIndex((n) => n.phrase === phrase);
         const items = notes.filter((n) => n.phrase === phrase);
         lyric.textContent = song.phrases[phrase].lyric;
-        view = createChips(items, { hidden: new Set(items.map((_, j) => j).filter((j) => hidden.has(first + j))) });
+        view = createStaff(items, { hidden: new Set(items.map((_, j) => j).filter((j) => hidden.has(first + j))) });
         holder.replaceChildren(view.el);
       }
       view.setCurrent(k - first);
@@ -87,6 +88,7 @@ export async function playPassage(stage, kb, song, { from = 0, to, help = 'hint'
   const card = songCard(stage, song, notes, { subtitle, hidden });
   let mistakes = 0;
   let misses = 0; // on the current note
+  let helped = false; // he got a hint for the current note
   let demoing = false;
   let i = from;
   let timers = [];
@@ -98,13 +100,16 @@ export async function playPassage(stage, kb, song, { from = 0, to, help = 'hint'
   signal.addEventListener('abort', clearTimers, { once: true });
 
   const showHint = () => {
+    helped = true;
     card.tip.textContent = `💡 ${hint(notes[i].m)}`;
+    card.view().showName(card.local(i));
   };
   const showKey = () => kb.highlight([notes[i].m]);
 
   function show() {
     clearTimers();
     misses = 0;
+    helped = false;
     card.tip.textContent = '';
     card.counter.textContent = `${i - from + 1} / ${end - from}`;
     card.show(i);
@@ -143,6 +148,10 @@ export async function playPassage(stage, kb, song, { from = 0, to, help = 'hint'
   while (i < end) {
     const { midi, ok } = await judge.next(() => [notes[i].m], { paused: () => demoing });
     const n = notes[i];
+    // reading practice: only first tries on notes he could see, without help.
+    // Repeating the previous note isn't reading.
+    const sameNote = i > from && notes[i - 1].m === n.m;
+    if (help === 'hint' && !helped && !(ok && sameNote) && !card.view().isHidden(card.local(i))) prog.practiceReading(n.m, ok);
     if (ok) {
       kb.flash(midi, 'ok');
       stopVoice();

@@ -344,3 +344,17 @@ h1, h2, h3 { margin: 0; }
 .path-stars .stars { font-size: 40px; }
 .next-step { box-shadow: 0 0 0 4px var(--purple-2), 0 6px 16px #0002; }
 .step-done { font-size: 28px; }
+
+/* staff */
+.staff { display: block; width: 100%; height: clamp(96px, calc(64dvh - 262px), 260px); }
+.stage { align-items: safe center; }
+.card.song { padding: 8px 16px 10px; }
+.card.song .big-emoji { font-size: 28px; }
+.card.song .lyric { margin: 0; font-size: clamp(20px, 3vw, 28px); }
+.card.song .song-tip { margin: 0; line-height: 1.3; }
+.card.song .row { margin-top: 4px; }
+.staff-cursor { fill: #ede9fe; stroke: var(--purple-2); stroke-width: 2; }
+.staff-note { transition: opacity .3s; }
+.staff-note.done { opacity: .3; }
+.staff-name { font-size: 19px; font-weight: 900; text-anchor: middle; fill: var(--ink); }
+.staff-q { font-size: 28px; font-weight: 900; text-anchor: middle; fill: var(--purple); }
