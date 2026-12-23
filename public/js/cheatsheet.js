@@ -20,7 +20,8 @@ function keyMap(used) {
   const keys = [];
   for (const m of notes) {
     if (isBlack(m)) {
-      if (wi > 0) keys.push(h('div', { class: 'pk black', style: { left: `${wi * w - w * 0.3}%`, width: `${w * 0.6}%` } }));
+      if (wi > 0) keys.push(h('div', { class: `pk black${used.has(m) ? ' on' : ''}`, style: { left: `${wi * w - w * 0.3}%`, width: `${w * 0.6}%` } },
+        used.has(m) && h('b', null, noteName(m))));
       continue;
     }
     const on = used.has(m);
@@ -39,7 +40,7 @@ function chip(m, beats) {
   const len = beats >= 2 ? ' long' : beats < 1 ? ' short' : '';
   return h('span', { class: `pchip${len}`, style: { '--c': color(m) } },
     h('span', { class: 'pchip-emoji' }, char(m).emoji),
-    h('b', null, noteName(m), m < C4 && h('sup', null, '↓')));
+    h('b', null, noteName(m), m < C4 && h('sup', null, '↓'), m >= C4 + 12 && h('sup', null, '↑')));
 }
 
 function printOnly(sheet) {
@@ -56,6 +57,7 @@ function songSheet(song) {
   const notes = flatten(song);
   const used = new Set(notes.map((n) => n.m));
   const hasLow = [...used].some((m) => m < C4);
+  const hasHigh = [...used].some((m) => m >= C4 + 12);
   const sheet = h('article', { class: 'sheet' },
     h('header', { class: 'sheet-head' },
       h('h1', null, h('span', null, song.emoji), ' ', song.title),
@@ -64,7 +66,8 @@ function songSheet(song) {
     h('p', { class: 'legend' },
       h('span', { class: 'pchip long', style: { '--c': '#bbb' } }, h('b', null, 'larga')), ' mantén la tecla   ',
       h('span', { class: 'pchip short', style: { '--c': '#bbb' } }, h('b', null, 'corta')), ' rápido',
-      hasLow && h('span', null, '   ', h('b', null, '↓'), ' nota grave, a la izquierda del Do central')),
+      hasLow && h('span', null, '   ', h('b', null, '↓'), ' nota grave, a la izquierda del Do central'),
+      hasHigh && h('span', null, '   ', h('b', null, '↑'), ' nota aguda, desde el Do agudo')),
     h('div', { class: 'pphrases' },
       song.phrases.map((p, pi) =>
         h('div', { class: 'pphrase' },

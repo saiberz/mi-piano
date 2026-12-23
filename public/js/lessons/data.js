@@ -1,6 +1,6 @@
 // Lessons and songs, as plain data. Notes are MIDI numbers (60 = Do central).
 // Song notes: a number (1 beat) or [midi, beats].
-import { G3, A3, B3, C4, D4, E4, F4, G4, A4, B4, C5, WHITE_C4_C5 } from '../notes.js';
+import { G3, A3, B3, C4, D4, E4, F4, G4, A4, B4, C5, D5, Ds5, E5, WHITE_C4_C5 } from '../notes.js';
 
 const WHITE = WHITE_C4_C5;
 const BLACK_2 = [61, 63];
@@ -60,12 +60,36 @@ export const SONGS = [
     ],
   },
   {
+    // Captions are our own: the song's lyrics are under copyright.
+    id: 'rodolfo', title: 'Rodolfo el reno', emoji: '🦌', level: 4,
+    phrases: [
+      { lyric: 'Rodolfo sale a pasear', notes: [[G4, .5], A4, [G4, .5], E4, C5, A4, [G4, 3]] },
+      { lyric: 'con su nariz roja 🔴', notes: [[G4, .5], [A4, .5], [G4, .5], [A4, .5], G4, C5, [B4, 4]] },
+      { lyric: 'corre por la nieve ❄️', notes: [[F4, .5], G4, [F4, .5], D4, B4, A4, [G4, 3]] },
+      { lyric: 'y brilla en la noche ✨', notes: [[G4, .5], [A4, .5], [G4, .5], [A4, .5], G4, A4, [E4, 4]] },
+      { lyric: 'Llegan sus amigos', notes: [[G4, .5], A4, [G4, .5], E4, C5, A4, [G4, 3]] },
+      { lyric: 'los otros renos 🦌', notes: [[G4, .5], [A4, .5], [G4, .5], [A4, .5], G4, C5, [B4, 4]] },
+      { lyric: 'vuelan con el trineo 🛷', notes: [[F4, .5], G4, [F4, .5], D4, B4, A4, [G4, 3]] },
+      { lyric: '¡y llegan los regalos! 🎁', notes: [[G4, .5], [A4, .5], [G4, .5], [A4, .5], G4, D5, [C5, 4]] },
+    ],
+  },
+  {
     id: 'cumple', title: 'Cumpleaños feliz', emoji: '🎂', level: 4,
     phrases: [
       { lyric: 'Cumpleaños feliz', notes: [[G3, .75], [G3, .25], A3, G3, C4, [B3, 2]] },
       { lyric: 'te deseamos a ti', notes: [[G3, .75], [G3, .25], A3, G3, D4, [C4, 2]] },
       { lyric: 'cumpleaños querido', notes: [[G3, .75], [G3, .25], G4, E4, C4, B3, [A3, 2]] },
       { lyric: '¡que los cumplas feliz!', notes: [[F4, .75], [F4, .25], E4, C4, D4, [C4, 2]] },
+    ],
+  },
+  {
+    // Main theme, right hand only. Beethoven's Sol♯ is left out, so Re♯ is the only black key.
+    id: 'elisa', title: 'Para Elisa', emoji: '🌹', level: 5,
+    phrases: [
+      { lyric: 'Una tecla negra y una blanca…', notes: [[E5, .5], [Ds5, .5], [E5, .5], [Ds5, .5], [E5, .5], [B4, .5], [D5, .5], [C5, .5], [A4, 1.5]] },
+      { lyric: 'sube la escalera', notes: [[C4, .5], [E4, .5], [A4, .5], [B4, 1.5], E4, [B4, .5], [C5, 2]] },
+      { lyric: '¡Otra vez!', notes: [[E5, .5], [Ds5, .5], [E5, .5], [Ds5, .5], [E5, .5], [B4, .5], [D5, .5], [C5, .5], [A4, 1.5]] },
+      { lyric: 'y termina suave', notes: [[C4, .5], [E4, .5], [A4, .5], [B4, 1.5], [E4, .5], [C5, .5], [B4, .5], [A4, 3]] },
     ],
   },
 ];

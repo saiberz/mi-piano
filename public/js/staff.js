@@ -1,6 +1,6 @@
 // The notes of one phrase on a treble staff. Names and colors fade as he learns to read each note.
 import { h } from './ui.js';
-import { color, noteName, octave, pc } from './notes.js';
+import { color, isBlack, noteName, octave, pc } from './notes.js';
 import { settings, prog } from './settings.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -19,8 +19,8 @@ function s(tag, attrs, ...kids) {
   return el;
 }
 
-// Steps above the lowest line: Mi4 = 0, Fa4 = 1, Do central = -2.
-const staffStep = (m) => octave(m) * 7 + DIATONIC[pc(m)] - 30;
+// Steps above the lowest line: Mi4 = 0, Fa4 = 1, Do central = -2. A sharp sits where its white note does.
+const staffStep = (m) => octave(m) * 7 + DIATONIC[pc(isBlack(m) ? m - 1 : m)] - 30;
 const yOf = (step) => BOTTOM - (step * GAP) / 2;
 
 function clef() {
@@ -31,11 +31,20 @@ function clef() {
   });
 }
 
+// Drawn like the clef, to the left of the note head.
+function sharp(y) {
+  return s('path', {
+    d: `M-24 ${y - 12} v26 M-18 ${y - 14} v26 M-28 ${y - 3} l14 -4 M-28 ${y + 7} l14 -4`,
+    fill: 'none', stroke: INK, 'stroke-width': 2.5,
+  });
+}
+
 function noteShape(m, beats, fill) {
   const g = s('g', {});
   const step = staffStep(m);
   const y = yOf(step);
   for (let l = -2; l >= step; l -= 2) g.append(s('line', { x1: -19, x2: 19, y1: yOf(l), y2: yOf(l), stroke: INK, 'stroke-width': 2.5 }));
+  if (isBlack(m)) g.append(sharp(y));
   const open = beats >= 2;
   if (beats < 4) {
     const up = step < 4;
@@ -59,7 +68,8 @@ function noteShape(m, beats, fill) {
 // items: [{ m, beats }]. hidden: positions shown as "?" until played or revealed.
 export function createStaff(items, { hidden = new Set() } = {}) {
   let x = LEFT + 16;
-  const xs = items.map(({ beats }) => {
+  const xs = items.map(({ m, beats }) => {
+    if (isBlack(m)) x += 12; // room for the sharp
     const w = 38 + Math.min(beats, 4) * 14; // longer notes get more space
     const at = x + 19;
     x += w;
