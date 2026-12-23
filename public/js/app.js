@@ -7,6 +7,7 @@ import { syncInputs } from './input/index.js';
 import { ac } from './audio.js';
 import { stopVoice } from './voice.js';
 import { frogGame } from './modes/frog.js';
+import { cheatsheet } from './cheatsheet.js';
 
 const routes = [
   [/^#?\/?$/, menu],
@@ -14,6 +15,7 @@ const routes = [
   [/^#\/leccion\/([\w-]+)$/, lessonScreen],
   [/^#\/canciones$/, songsList],
   [/^#\/cancion\/([\w-]+)$/, songScreen],
+  [/^#\/hoja$/, cheatsheet],
   [/^#\/libre$/, freePlay],
   [/^#\/simon$/, simonGame],
   [/^#\/practica$/, practice],

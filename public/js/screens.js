@@ -69,6 +69,9 @@ export function songsList(root) {
             h('span', { class: 'item-title' }, s.title, h('small', null, '⭐'.repeat(s.level) + ' dificultad')),
             starsRow(prog.stars('songs', s.id)),
           )),
+        h('a', { class: 'item print-link', href: '#/hoja' },
+          h('span', { class: 'item-emoji' }, '🖨️'),
+          h('span', { class: 'item-title' }, 'Imprimir todas las canciones', h('small', null, 'Hoja A4 para tocar sin pantalla'))),
       ),
     ),
   );
