@@ -338,3 +338,9 @@ h1, h2, h3 { margin: 0; }
   body.print-one .sheet-wrap:not(:has(.print-me)) { display: none; }
   body.print-one .sheet.print-me { break-after: auto; page-break-after: auto; }
 }
+
+/* song path */
+.path-stars { text-align: center; padding-top: 14px; }
+.path-stars .stars { font-size: 40px; }
+.next-step { box-shadow: 0 0 0 4px var(--purple-2), 0 6px 16px #0002; }
+.step-done { font-size: 28px; }

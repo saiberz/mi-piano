@@ -33,7 +33,8 @@ for (const m of WHITE_C4_C5) add(T.itIs(noteName(m))); // frog game answers
 for (const s of SONGS) add(T.letsPlay(s.title));
 Object.values(HINTS).forEach(add);
 PRAISE.forEach(add);
-[T.yourTurn, T.locked, T.done, T.newSticker, T.parrot, T.record, T.goodTry, T.frogQ, T.levelUp].forEach(add);
+[T.yourTurn, T.locked, T.done, T.newSticker, T.parrot, T.record, T.goodTry, T.frogQ, T.levelUp,
+  T.stepLocked, T.songListen, T.songParts, T.songRead, T.songMagic].forEach(add);
 
 // ---- record ----
 fs.mkdirSync(OUT, { recursive: true });

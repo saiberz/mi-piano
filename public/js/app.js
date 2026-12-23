@@ -1,7 +1,8 @@
 // Mi Piano: hash router + startup.
 import { menu, lessonsList, songsList, stickers, settingsScreen } from './screens.js';
 import { micTest } from './modes/mictest.js';
-import { lessonScreen, songScreen } from './modes/lesson.js';
+import { lessonScreen } from './modes/lesson.js';
+import { songPath, songStep } from './modes/songpath.js';
 import { freePlay, simonGame, practice } from './modes/play.js';
 import { syncInputs } from './input/index.js';
 import { ac } from './audio.js';
@@ -14,7 +15,8 @@ const routes = [
   [/^#\/lecciones$/, lessonsList],
   [/^#\/leccion\/([\w-]+)$/, lessonScreen],
   [/^#\/canciones$/, songsList],
-  [/^#\/cancion\/([\w-]+)$/, songScreen],
+  [/^#\/cancion\/([\w-]+)$/, songPath],
+  [/^#\/cancion\/([\w-]+)\/([1-4])$/, songStep],
   [/^#\/hoja$/, cheatsheet],
   [/^#\/libre$/, freePlay],
   [/^#\/simon$/, simonGame],

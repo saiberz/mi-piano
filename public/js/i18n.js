@@ -31,6 +31,12 @@ export const T = {
   goodTry: '¡Buen intento!',
   frogQ: '¿En qué nota está la rana?',
   itIs: (n) => `¡Sí! Es ${n}`,
+  peek: 'Ver notas',
+  stepLocked: 'Termina el paso anterior para abrir este',
+  songListen: 'Escucha la canción y mira las notas',
+  songParts: 'Primero toca el loro. Después tocas tú',
+  songRead: 'Mira las notas y toca la canción. Si te pierdes, yo te ayudo',
+  songMagic: 'Algunas notas se esconden. ¡Tócalas de memoria! Si no te acuerdas, toca los ojos',
   levelUp: '¡Subiste de nivel!',
 };
 

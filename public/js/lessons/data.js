@@ -49,10 +49,14 @@ export const SONGS = [
   {
     id: 'navidad', title: 'Navidad, Navidad', emoji: '🎄', level: 3,
     phrases: [
-      { lyric: 'Navidad, Navidad, hoy es Navidad', notes: [E4, E4, [E4, 2], E4, E4, [E4, 2], E4, G4, [C4, 1.5], [D4, .5], [E4, 4]] },
-      { lyric: 'con campanas este día hemos de festejar', notes: [F4, F4, [F4, 1.5], [F4, .5], F4, E4, E4, [E4, .5], [E4, .5], E4, D4, D4, E4, [D4, 2], [G4, 2]] },
-      { lyric: 'Navidad, Navidad, hoy es Navidad', notes: [E4, E4, [E4, 2], E4, E4, [E4, 2], E4, G4, [C4, 1.5], [D4, .5], [E4, 4]] },
-      { lyric: 'con campanas este día hemos de festejar', notes: [F4, F4, [F4, 1.5], [F4, .5], F4, E4, E4, [E4, .5], [E4, .5], G4, G4, F4, D4, [C4, 4]] },
+      { lyric: 'Navidad, Navidad', notes: [E4, E4, [E4, 2], E4, E4, [E4, 2]] },
+      { lyric: 'hoy es Navidad', notes: [E4, G4, [C4, 1.5], [D4, .5], [E4, 4]] },
+      { lyric: 'con campanas este día', notes: [F4, F4, [F4, 1.5], [F4, .5], F4, E4, E4, [E4, .5], [E4, .5]] },
+      { lyric: 'hemos de festejar', notes: [E4, D4, D4, E4, [D4, 2], [G4, 2]] },
+      { lyric: 'Navidad, Navidad', notes: [E4, E4, [E4, 2], E4, E4, [E4, 2]] },
+      { lyric: 'hoy es Navidad', notes: [E4, G4, [C4, 1.5], [D4, .5], [E4, 4]] },
+      { lyric: 'con campanas este día', notes: [F4, F4, [F4, 1.5], [F4, .5], F4, E4, E4, [E4, .5], [E4, .5]] },
+      { lyric: 'hemos de festejar', notes: [G4, G4, F4, D4, [C4, 4]] },
     ],
   },
   {

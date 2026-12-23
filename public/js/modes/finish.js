@@ -12,7 +12,7 @@ export function finishScreen(stage, { stars, sticker, newSticker, buttons }) {
   stage.replaceChildren(
     h('div', { class: 'card finish' },
       h('p', { class: 'say' }, msg),
-      starsRow(stars),
+      stars != null && starsRow(stars),
       sticker && h('div', { class: 'sticker-won' }, h('span', { class: 'big-emoji' }, sticker), newSticker && h('p', null, T.newSticker)),
       h('div', { class: 'row' }, buttons.map(([label, fn, cls]) => bigButton(label, fn, cls))),
     ),

@@ -1,10 +1,9 @@
-// Lesson and song screens: run the steps in order, then show stars.
+// Lesson screen: run the steps in order, then show stars.
 import { h, topbar } from '../ui.js';
 import { mountKeyboard } from '../keyboard.js';
 import { STEPS } from './steps.js';
-import { playSong } from './song.js';
 import { finishScreen } from './finish.js';
-import { LESSONS, lessonById, songById } from '../lessons/data.js';
+import { LESSONS, lessonById } from '../lessons/data.js';
 import { prog, starsFor } from '../settings.js';
 import { T } from '../i18n.js';
 
@@ -37,25 +36,6 @@ export async function lessonScreen(root, signal, id) {
       next
         ? [`${T.next}: ${next.title} ➜`, () => (location.hash = `#/leccion/${next.id}`), 'primary']
         : [`🎵 ${T.songs}`, () => (location.hash = '#/canciones'), 'primary'],
-    ],
-  });
-}
-
-export async function songScreen(root, signal, id) {
-  const song = songById(id);
-  if (!song) return (location.hash = '#/canciones');
-  const { stage, kb } = gameLayout(root, signal, `${song.emoji} ${song.title}`, '#/canciones');
-  const mistakes = await playSong(stage, kb, song, signal);
-  const hadSticker = prog.stars('songs', id) > 0;
-  const stars = starsFor(mistakes);
-  prog.setStars('songs', id, stars);
-  finishScreen(stage, {
-    stars,
-    sticker: song.emoji,
-    newSticker: !hadSticker,
-    buttons: [
-      [`↺ ${T.again}`, restart, 'secondary'],
-      [`🎵 ${T.songs}`, () => (location.hash = '#/canciones'), 'primary'],
     ],
   });
 }

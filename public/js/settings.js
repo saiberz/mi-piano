@@ -34,7 +34,8 @@ export const settings = {
   },
 };
 
-let progress = load(PKEY, { lessons: {}, songs: {}, simonBest: 0, mastery: {} });
+const NO_PROGRESS = () => ({ lessons: {}, songs: {}, simonBest: 0, mastery: {}, songPath: {}, songPart: {} });
+let progress = load(PKEY, NO_PROGRESS());
 const saveProgress = () => localStorage.setItem(PKEY, JSON.stringify(progress));
 
 // Correct answers in a row (roughly) per note name; at MASTERED the screen label hides.
@@ -60,6 +61,17 @@ export const prog = {
     progress[k] = v;
     saveProgress();
   },
+  // Steps of a song's path already finished (0-4). A song he had already played has every step open.
+  songSteps: (id) => Math.max(progress.songPath[id] || 0, progress.songs[id] ? 3 : 0),
+  finishSongStep(id, n) {
+    progress.songPath[id] = Math.max(progress.songPath[id] || 0, n);
+    saveProgress();
+  },
+  songPart: (id) => progress.songPart[id] || 0,
+  setSongPart(id, n) {
+    progress.songPart[id] = n;
+    saveProgress();
+  },
   mastery: (pcNum) => progress.mastery?.[pcNum] || 0,
   // ok=true: one more correct answer; ok=false: a mistake on this note brings its label back.
   practice(pcNum, ok) {
@@ -69,7 +81,7 @@ export const prog = {
     saveProgress();
   },
   reset() {
-    progress = { lessons: {}, songs: {}, simonBest: 0, mastery: {} };
+    progress = NO_PROGRESS();
     localStorage.setItem(PKEY, JSON.stringify(progress));
   },
 };

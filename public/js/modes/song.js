@@ -1,11 +1,15 @@
-// Guided song: the next key glows and the song waits until he plays the right note.
-import { h, sleep, speak, noteChip, bigButton } from '../ui.js';
+// Playing a song, or part of it. The site waits until he plays the right note.
+import { h, sleep, speak, bigButton } from '../ui.js';
 import { createJudge } from '../input/judge.js';
 import { playNote, oopsSound, successSound } from '../audio.js';
+import { stopVoice } from '../voice.js';
 import { T } from '../i18n.js';
-import { noteName, playedText } from '../notes.js';
+import { noteName, playedText, hint } from '../notes.js';
+import { createChips } from '../chips.js';
 
 const BEAT = 0.5; // seconds per beat when the site plays the song
+const HINT_MS = 5000; // stuck this long: say where the note lives
+const GLOW_MS = 10000; // still stuck: light up the key
 
 export function flatten(song) {
   const out = [];
@@ -17,105 +21,157 @@ export function flatten(song) {
   return out;
 }
 
-export async function playSong(stage, kb, song, signal) {
-  const notes = flatten(song);
-  const judge = createJudge(signal);
-  let mistakes = 0;
-  let demoing = false;
-  let i = 0;
-
+// The song's card: title, words and the notes of one phrase at a time.
+function songCard(stage, song, notes, { subtitle, hidden = new Set() }) {
   const lyric = h('p', { class: 'lyric' });
-  const row = h('div', { class: 'chips song-row' });
+  const holder = h('div', { class: 'notation' });
   const counter = h('span', { class: 'counter' });
   const tip = h('p', { class: 'song-tip' });
+  const buttons = h('div', { class: 'row' });
+  let phrase = -1;
+  let first = 0; // index of the phrase's first note
+  let view;
 
-  async function demo() {
+  stage.replaceChildren(h('div', { class: 'card song' },
+    h('div', { class: 'song-head' }, h('span', { class: 'big-emoji small' }, song.emoji), h('b', null, subtitle || song.title), counter),
+    lyric, holder, tip, buttons));
+
+  return {
+    tip,
+    buttons,
+    counter,
+    view: () => view,
+    local: (k) => k - first,
+    show(k) {
+      if (notes[k].phrase !== phrase) {
+        phrase = notes[k].phrase;
+        first = notes.findIndex((n) => n.phrase === phrase);
+        const items = notes.filter((n) => n.phrase === phrase);
+        lyric.textContent = song.phrases[phrase].lyric;
+        view = createChips(items, { hidden: new Set(items.map((_, j) => j).filter((j) => hidden.has(first + j))) });
+        holder.replaceChildren(view.el);
+      }
+      view.setCurrent(k - first);
+    },
+  };
+}
+
+// The site plays notes from..to while they light up.
+async function demo(card, kb, notes, from, to, signal) {
+  stopVoice();
+  for (let k = from; k < to; k++) {
+    card.show(k);
+    kb.highlight([notes[k].m]);
+    playNote(notes[k].m, Math.max(0.4, notes[k].beats * BEAT * 1.2));
+    await sleep(notes[k].beats * BEAT * 1000 * 0.85, signal);
+    kb.highlight([]); // a gap, so repeated notes are seen as separate
+    await sleep(notes[k].beats * BEAT * 1000 * 0.15, signal);
+  }
+}
+
+export async function demoPassage(stage, kb, song, { from = 0, to, subtitle } = {}, signal) {
+  const notes = flatten(song);
+  const card = songCard(stage, song, notes, { subtitle });
+  await demo(card, kb, notes, from, to ?? notes.length, signal);
+  await sleep(300, signal);
+}
+
+// He plays notes from..to. Resolves with the number of mistakes.
+//  help: 'glow' the next key always glows | 'hint' help only comes when he is stuck
+//  hidden: indexes of notes shown as "?"
+//  listen: offer to hear it first
+export async function playPassage(stage, kb, song, { from = 0, to, help = 'hint', hidden = new Set(), listen = true, subtitle } = {}, signal) {
+  const notes = flatten(song);
+  const end = to ?? notes.length;
+  const judge = createJudge(signal);
+  const card = songCard(stage, song, notes, { subtitle, hidden });
+  let mistakes = 0;
+  let misses = 0; // on the current note
+  let demoing = false;
+  let i = from;
+  let timers = [];
+
+  const clearTimers = () => {
+    timers.forEach(clearTimeout);
+    timers = [];
+  };
+  signal.addEventListener('abort', clearTimers, { once: true });
+
+  const showHint = () => {
+    card.tip.textContent = `💡 ${hint(notes[i].m)}`;
+  };
+  const showKey = () => kb.highlight([notes[i].m]);
+
+  function show() {
+    clearTimers();
+    misses = 0;
+    card.tip.textContent = '';
+    card.counter.textContent = `${i - from + 1} / ${end - from}`;
+    card.show(i);
+    kb.highlight([]);
+    if (help === 'glow') return showKey();
+    timers = [
+      setTimeout(() => { showHint(); speak(hint(notes[i].m)); }, HINT_MS),
+      setTimeout(showKey, GLOW_MS),
+    ];
+  }
+
+  const listenBtn = listen && bigButton(`🔊 ${T.listen}`, async () => {
     if (demoing) return;
     demoing = true;
     listenBtn.disabled = true;
+    clearTimers();
+    card.tip.textContent = '';
     try {
-      let phrase = -1;
-      for (const [k, n] of notes.entries()) {
-        if (n.phrase !== phrase) {
-          phrase = n.phrase;
-          renderPhrase(phrase, k);
-        }
-        markCurrent(k);
-        kb.highlight([n.m]);
-        playNote(n.m, Math.max(0.4, n.beats * BEAT * 1.2));
-        await sleep(n.beats * BEAT * 1000, signal);
-      }
-    } catch { /* screen changed */ }
+      await demo(card, kb, notes, from, end, signal);
+    } catch {
+      return; // screen changed
+    }
     demoing = false;
     listenBtn.disabled = false;
-    if (!signal.aborted) show();
-  }
-
-  const listenBtn = bigButton(`🔊 ${T.listen}`, demo, 'secondary small');
-  const restartBtn = bigButton('↺ Empezar', () => { i = 0; show(); }, 'secondary small');
-
-  stage.replaceChildren(
-    h('div', { class: 'card song' },
-      h('div', { class: 'song-head' }, h('span', { class: 'big-emoji small' }, song.emoji), h('b', null, song.title), counter),
-      lyric,
-      row,
-      tip,
-      h('div', { class: 'row' }, listenBtn, restartBtn),
-    ),
-  );
-
-  function renderPhrase(pi, startIndex) {
-    lyric.textContent = song.phrases[pi].lyric;
-    row.replaceChildren(
-      ...notes.map((n, k) => ({ n, k })).filter(({ n }) => n.phrase === pi).map(({ n, k }) => {
-        const chip = noteChip(n.m, k < startIndex ? 'done' : '');
-        chip.dataset.k = k;
-        return chip;
-      }),
-    );
-  }
-
-  function markCurrent(k) {
-    row.querySelectorAll('.chip').forEach((c) => {
-      const ck = Number(c.dataset.k);
-      c.classList.toggle('current', ck === k);
-      c.classList.toggle('done', ck < k);
-    });
-  }
-
-  function show() {
-    const n = notes[i];
-    renderPhrase(n.phrase, i);
-    markCurrent(i);
-    kb.highlight([n.m]);
-    counter.textContent = `${i + 1} / ${notes.length}`;
-  }
+    show();
+  }, 'secondary small');
+  const restartBtn = bigButton('↺ Empezar', () => {
+    if (demoing) return;
+    i = from;
+    show();
+  }, 'secondary small');
+  const peekBtn = hidden.size > 0 && bigButton(`👀 ${T.peek}`, () => card.view().reveal(), 'secondary small');
+  card.buttons.append(...[listenBtn, peekBtn, restartBtn].filter(Boolean));
 
   show();
-  speak(T.letsPlay(song.title));
-
-  while (i < notes.length) {
+  while (i < end) {
     const { midi, ok } = await judge.next(() => [notes[i].m], { paused: () => demoing });
     const n = notes[i];
     if (ok) {
       kb.flash(midi, 'ok');
-      tip.textContent = '';
+      stopVoice();
       i++;
-      if (i < notes.length) show();
-    } else {
-      mistakes++;
-      kb.flash(midi, 'bad');
-      oopsSound();
-      tip.textContent = `${playedText(midi)}, ahora va ${noteName(n.m)}`;
-      const cur = row.querySelector('.chip.current');
-      cur?.classList.remove('shake');
-      void cur?.offsetWidth;
-      cur?.classList.add('shake');
+      if (i < end) show();
+      continue;
+    }
+    mistakes++;
+    misses++;
+    kb.flash(midi, 'bad');
+    oopsSound();
+    card.view().shake(card.local(i));
+    if (help === 'glow') card.tip.textContent = `${playedText(midi)}, ahora va ${noteName(n.m)}`;
+    else {
+      showHint();
+      if (misses >= 2) showKey();
     }
   }
+  clearTimers();
+  card.tip.textContent = '';
   kb.highlight([]);
-  markCurrent(notes.length);
+  card.view().setCurrent(card.local(end));
   successSound();
   await sleep(900, signal);
   return mistakes;
+}
+
+// Whole song with the next key always glowing (used inside lessons).
+export function playSong(stage, kb, song, signal) {
+  speak(T.letsPlay(song.title));
+  return playPassage(stage, kb, song, { help: 'glow' }, signal);
 }
