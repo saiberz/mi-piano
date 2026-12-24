@@ -60,17 +60,18 @@ export const SONGS = [
     ],
   },
   {
-    // Captions are our own: the song's lyrics are under copyright.
+    // Opens with the line sung in Peru; the other captions are our own (the lyrics are under copyright).
+    // One syllable per note.
     id: 'rodolfo', title: 'Rodolfo el reno', emoji: '🦌', level: 4,
     phrases: [
-      { lyric: 'Rodolfo sale a pasear', notes: [[G4, .5], A4, [G4, .5], E4, C5, A4, [G4, 3]] },
-      { lyric: 'con su nariz roja 🔴', notes: [[G4, .5], [A4, .5], [G4, .5], [A4, .5], G4, C5, [B4, 4]] },
-      { lyric: 'corre por la nieve ❄️', notes: [[F4, .5], G4, [F4, .5], D4, B4, A4, [G4, 3]] },
-      { lyric: 'y brilla en la noche ✨', notes: [[G4, .5], [A4, .5], [G4, .5], [A4, .5], G4, A4, [E4, 4]] },
-      { lyric: 'Llegan sus amigos', notes: [[G4, .5], A4, [G4, .5], E4, C5, A4, [G4, 3]] },
-      { lyric: 'los otros renos 🦌', notes: [[G4, .5], [A4, .5], [G4, .5], [A4, .5], G4, C5, [B4, 4]] },
-      { lyric: 'vuelan con el trineo 🛷', notes: [[F4, .5], G4, [F4, .5], D4, B4, A4, [G4, 3]] },
-      { lyric: '¡y llegan los regalos! 🎁', notes: [[G4, .5], [A4, .5], [G4, .5], [A4, .5], G4, D5, [C5, 4]] },
+      { lyric: 'Era Rodolfo un reno 🦌', notes: [[G4, .5], A4, [G4, .5], E4, C5, A4, [G4, 3]] },
+      { lyric: 'que tenía la nariz', notes: [[G4, .5], [A4, .5], [G4, .5], [A4, .5], G4, C5, [B4, 4]] },
+      { lyric: 'roja como un tomate 🍅', notes: [[F4, .5], G4, [F4, .5], D4, B4, A4, [G4, 3]] },
+      { lyric: 'que brillaba sin parar ✨', notes: [[G4, .5], [A4, .5], [G4, .5], [A4, .5], G4, A4, [E4, 4]] },
+      { lyric: 'Llegó la Nochebuena 🌙', notes: [[G4, .5], A4, [G4, .5], E4, C5, A4, [G4, 3]] },
+      { lyric: 'y la nieve no paró ❄️', notes: [[G4, .5], [A4, .5], [G4, .5], [A4, .5], G4, C5, [B4, 4]] },
+      { lyric: 'Rodolfo fue delante 🛷', notes: [[F4, .5], G4, [F4, .5], D4, B4, A4, [G4, 3]] },
+      { lyric: '¡y el camino iluminó! 🎁', notes: [[G4, .5], [A4, .5], [G4, .5], [A4, .5], G4, D5, [C5, 4]] },
     ],
   },
   {
