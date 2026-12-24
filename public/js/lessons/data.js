@@ -74,8 +74,13 @@ export const SONGS = [
     ],
   },
   {
+    // As sung in Peru: first in English, then in Spanish.
     id: 'cumple', title: 'Cumpleaños feliz', emoji: '🎂', level: 4,
     phrases: [
+      { lyric: 'Happy birthday to you', notes: [[G3, .75], [G3, .25], A3, G3, C4, [B3, 2]] },
+      { lyric: 'happy birthday to you', notes: [[G3, .75], [G3, .25], A3, G3, D4, [C4, 2]] },
+      { lyric: 'happy birthday, dear… (nombre)', notes: [[G3, .75], [G3, .25], G4, E4, C4, B3, [A3, 2]] },
+      { lyric: 'happy birthday to you', notes: [[F4, .75], [F4, .25], E4, C4, D4, [C4, 2]] },
       { lyric: 'Cumpleaños feliz', notes: [[G3, .75], [G3, .25], A3, G3, C4, [B3, 2]] },
       { lyric: 'te deseamos a ti', notes: [[G3, .75], [G3, .25], A3, G3, D4, [C4, 2]] },
       { lyric: 'cumpleaños querido', notes: [[G3, .75], [G3, .25], G4, E4, C4, B3, [A3, 2]] },
