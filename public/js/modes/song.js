@@ -5,7 +5,7 @@ import { playNote, oopsSound, successSound } from '../audio.js';
 import { stopVoice } from '../voice.js';
 import { T } from '../i18n.js';
 import { noteName, playedText, hint } from '../notes.js';
-import { prog } from '../settings.js';
+import { prog, lyricOf } from '../settings.js';
 import { createStaff } from '../staff.js';
 
 const BEAT = 0.5; // seconds per beat when the site plays the song
@@ -48,7 +48,7 @@ function songCard(stage, song, notes, { subtitle, hidden = new Set() }) {
         phrase = notes[k].phrase;
         first = notes.findIndex((n) => n.phrase === phrase);
         const items = notes.filter((n) => n.phrase === phrase);
-        lyric.textContent = song.phrases[phrase].lyric;
+        lyric.textContent = lyricOf(song, phrase);
         view = createStaff(items, { hidden: new Set(items.map((_, j) => j).filter((j) => hidden.has(first + j))) });
         holder.replaceChildren(view.el);
       }

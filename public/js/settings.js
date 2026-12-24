@@ -14,6 +14,7 @@ const DEFAULTS = {
   midi: false,
   exactOctave: false, // false: any Do counts as Do (better for mic and toy keyboards)
   micSensitivity: 0.6,
+  words: {}, // song id -> words typed by the family, one line per phrase (only on this device)
 };
 
 function load(key, fallback) {
@@ -34,6 +35,9 @@ export const settings = {
     window.dispatchEvent(new CustomEvent('settings-changed', { detail: current }));
   },
 };
+
+// A phrase's words: the family's own if they typed them, or the song's.
+export const lyricOf = (song, i) => current.words[song.id]?.split('\n')[i]?.trim() || song.phrases[i].lyric;
 
 const NO_PROGRESS = () => ({ lessons: {}, songs: {}, simonBest: 0, mastery: {}, songPath: {}, songPart: {}, reading: {}, songReview: {} });
 let progress = load(PKEY, NO_PROGRESS());

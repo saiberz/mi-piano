@@ -4,6 +4,7 @@ import { h, topbar } from './ui.js';
 import { SONGS } from './lessons/data.js';
 import { isBlack, noteName, color, char } from './notes.js';
 import { flatten } from './modes/song.js';
+import { lyricOf } from './settings.js';
 
 const C4 = 60;
 
@@ -69,9 +70,9 @@ function songSheet(song) {
       hasLow && h('span', null, '   ', h('b', null, '↓'), ' nota grave, a la izquierda del Do central'),
       hasHigh && h('span', null, '   ', h('b', null, '↑'), ' nota aguda, desde el Do agudo')),
     h('div', { class: 'pphrases' },
-      song.phrases.map((p, pi) =>
+      song.phrases.map((_, pi) =>
         h('div', { class: 'pphrase' },
-          h('p', null, p.lyric),
+          h('p', null, lyricOf(song, pi)),
           h('div', { class: 'pchips' }, notes.filter((n) => n.phrase === pi).map((n) => chip(n.m, n.beats)))))),
     h('footer', { class: 'sheet-foot' }, 'Do está a la izquierda de las dos teclas negras · Fa está a la izquierda de las tres teclas negras'),
   );

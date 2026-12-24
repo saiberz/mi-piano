@@ -1,7 +1,7 @@
 // Menu, lists, stickers, parent settings and mic test.
 import { h, topbar, starsRow, bigButton, speak } from './ui.js';
 import { LESSONS, SONGS, songById } from './lessons/data.js';
-import { settings, prog } from './settings.js';
+import { settings, prog, lyricOf } from './settings.js';
 import { T } from './i18n.js';
 import { octave, noteName, isBlack } from './notes.js';
 import { syncInputs, inputStatus } from './input/index.js';
@@ -190,6 +190,13 @@ export function settingsScreen(root, signal) {
             [['auto', 'Pierden el nombre y el color cuando aprende a leerlas (recomendado)'], ['color', 'Siempre con color y nombre']]
               .map(([v, l]) => h('option', { value: v, selected: v === s.notation }, l)))),
         check('exactOctave', 'Exigir la octava exacta (si no, cualquier Do vale como Do)'),
+
+        h('h3', null, 'Letra de las canciones'),
+        h('p', { class: 'hint' }, 'Escribe cada parte en su renglón. Se guarda solo en este aparato. Para volver al texto original, borra todo.'),
+        SONGS.filter((x) => x.ownWords).map((x) =>
+          h('label', { class: 'opt col' }, `${x.emoji} ${x.title} (${x.phrases.length} renglones)`,
+            h('textarea', { rows: x.phrases.length, wrap: 'off', onInput: (e) => set({ words: { ...settings.get().words, [x.id]: e.target.value.trim() ? e.target.value : '' } }) },
+              x.phrases.map((_, i) => lyricOf(x, i)).join('\n')))),
 
         h('h3', null, 'Otros'),
         check('voice', 'Voz que lee las instrucciones'),
