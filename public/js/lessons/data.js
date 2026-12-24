@@ -60,15 +60,19 @@ export const SONGS = [
     ],
   },
   {
-    // Opens with the line sung in Peru; the other captions are our own (the lyrics are under copyright).
-    // One syllable per note.
+    // Verse, bridge and verse. The first two parts have the words as sung in Peru; the last four
+    // captions are our own (the lyrics are under copyright). One syllable per note.
     id: 'rodolfo', title: 'Rodolfo el reno', emoji: '🦌', level: 4,
     phrases: [
       { lyric: 'Era Rodolfo un reno 🦌', notes: [[G4, .5], A4, [G4, .5], E4, C5, A4, [G4, 3]] },
       { lyric: 'que tenía la nariz', notes: [[G4, .5], [A4, .5], [G4, .5], [A4, .5], G4, C5, [B4, 4]] },
       { lyric: 'roja como un tomate 🍅', notes: [[F4, .5], G4, [F4, .5], D4, B4, A4, [G4, 3]] },
-      { lyric: 'que brillaba sin parar ✨', notes: [[G4, .5], [A4, .5], [G4, .5], [A4, .5], G4, A4, [E4, 4]] },
-      { lyric: 'Llegó la Nochebuena 🌙', notes: [[G4, .5], A4, [G4, .5], E4, C5, A4, [G4, 3]] },
+      { lyric: 'y un brillo singular ✨', notes: [[G4, .5], [A4, .5], [G4, .5], [A4, .5], G4, D5, [C5, 4]] },
+      { lyric: 'Pero Navidad llegó 🎄', notes: [A4, A4, C5, A4, G4, E4, [G4, 1.5]] },
+      { lyric: 'y Santa Claus bajó 🎅', notes: [[F4, .5], F4, A4, G4, F4, [E4, 4]] },
+      { lyric: 'y a Rodolfo eligió', notes: [D4, E4, G4, A4, B4, B4, [B4, 2]] },
+      { lyric: 'por su singular nariz 🔴', notes: [C5, C5, B4, A4, G4, F4, [D4, 2]] },
+      { lyric: 'Volaron por el cielo 🌙', notes: [[G4, .5], A4, [G4, .5], E4, C5, A4, [G4, 3]] },
       { lyric: 'y la nieve no paró ❄️', notes: [[G4, .5], [A4, .5], [G4, .5], [A4, .5], G4, C5, [B4, 4]] },
       { lyric: 'Rodolfo fue delante 🛷', notes: [[F4, .5], G4, [F4, .5], D4, B4, A4, [G4, 3]] },
       { lyric: '¡y el camino iluminó! 🎁', notes: [[G4, .5], [A4, .5], [G4, .5], [A4, .5], G4, D5, [C5, 4]] },

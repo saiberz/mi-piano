@@ -58,7 +58,7 @@ function songSheet(song) {
   const used = new Set(notes.map((n) => n.m));
   const hasLow = [...used].some((m) => m < C4);
   const hasHigh = [...used].some((m) => m >= C4 + 12);
-  const sheet = h('article', { class: 'sheet' },
+  const sheet = h('article', { class: `sheet${song.phrases.length > 8 ? ' many' : ''}` },
     h('header', { class: 'sheet-head' },
       h('h1', null, h('span', null, song.emoji), ' ', song.title),
       h('span', { class: 'sheet-level' }, '⭐'.repeat(song.level))),
