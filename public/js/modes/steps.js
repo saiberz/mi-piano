@@ -68,7 +68,7 @@ export async function find(stage, kb, step, signal) {
     let firstTry = true;
     for (;;) {
       const { midi, ok } = await judge.next(() => t.notes);
-      if (allRight) {
+      if (ok) {
         kb.flash(midi, "ok");
         if (t.single && firstTry && !step.hint) {
           prog.practice(pc(t.notes[0]), true);
