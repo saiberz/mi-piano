@@ -62,8 +62,9 @@ async function open(hash, { progress = DONE, speed = SPEED, sw = false } = {}) {
 }
 
 // Plays like a child who gets some notes wrong. Resolves at the end screen.
-function playToTheEnd(page) {
-  return page.evaluate(async (limit) => {
+// clumsy: words of a phrase where he misses the first try of every note. perfect: no mistakes at all.
+function playToTheEnd(page, { clumsy, perfect } = {}) {
+  return page.evaluate(async ({ limit, clumsy, perfect }) => {
     const { emit } = await import('./js/input/index.js');
     const { expecting } = await import('./js/log.js');
     const timing = /\/6$/.test(location.hash);
@@ -79,7 +80,8 @@ function playToTheEnd(page) {
         const [note] = now.notes;
         count++;
         if (!timing) await wait(15);
-        if (count % 7 === 0 && !timing) {
+        const slips = clumsy ? document.querySelector('.lyric')?.textContent === clumsy : count % 7 === 0;
+        if (slips && !perfect && !timing) {
           emit(note + 1, 'midi');
           await wait(25);
           if (!expecting()) continue;
@@ -90,7 +92,7 @@ function playToTheEnd(page) {
       await wait(timing ? 1 : 5);
     }
     throw new Error(`frozen after ${count} notes: ${document.querySelector('.stage')?.innerText.slice(0, 120)}`);
-  }, LIMIT_MS);
+  }, { limit: LIMIT_MS, clumsy, perfect });
 }
 
 const checks = [];
@@ -140,6 +142,66 @@ check('today, from the first day', async () => {
   if (errors.length) throw new Error(errors.join('\n'));
   if (steps < 2 || log.sessions.length < 2) throw new Error(`${steps} steps, ${log.sessions.length} logged`);
   return `${steps} steps`;
+});
+
+check('hard part of a song', async () => {
+  const { page, errors, close } = await open('#/cancion/himno/3');
+  const words = 'de la alegría';
+  const hard = page.locator('.btn.gold');
+  const start = async (options) => {
+    await page.waitForFunction(() => !document.querySelector('.card.finish'));
+    return playToTheEnd(page, options);
+  };
+  try {
+    await start({ clumsy: words });
+    if (!(await hard.innerText()).includes(words)) throw new Error(`offered ${await hard.innerText()}`);
+    await hard.click();
+    const played = await start({ perfect: true });
+    if (played !== 7 || await hard.count()) throw new Error(`practised ${played} notes instead of 7`);
+    if (!(await page.locator('.card.finish').innerText()).includes('ya te sale')) throw new Error('no praise');
+    // keeps failing: it ends anyway, after 3 rounds
+    await page.locator('.card.finish .btn.secondary').click();
+    await start({ clumsy: words });
+    await hard.click();
+    const tries = await start({ clumsy: words });
+    if (tries !== 7 * 3) throw new Error(`${tries} notes instead of 21`);
+    // no mistakes: nothing to offer
+    await page.locator('.card.finish .btn.secondary').click();
+    await start({ perfect: true });
+    if (await hard.count()) throw new Error('offered without mistakes');
+    if (errors.length) throw new Error(errors.join('\n'));
+  } finally {
+    await close();
+  }
+});
+
+// A pretend USB piano: the browser's MIDI replaced by one that this check plays.
+check('piano by cable', async () => {
+  const { page, errors, close } = await open('', { speed: 1 });
+  try {
+    await page.addInitScript(() => {
+      const piano = { name: 'Digital Keyboard', state: 'connected', onmidimessage: null };
+      window.press = (...data) => piano.onmidimessage({ data });
+      navigator.requestMIDIAccess = async () => ({ inputs: new Map([['1', piano]]), onstatechange: null });
+    });
+    await page.goto(`${URL_}?cable#/ajustes`);
+    await page.getByLabel('Teclado conectado por cable').check();
+    await page.getByText('Digital Keyboard').waitFor({ timeout: 3000 });
+    await page.evaluate(() => (location.hash = '#/libre'));
+    await page.locator('.free-note').waitFor();
+    await page.evaluate(() => {
+      press(0xf8); // clock
+      press(0x90, 64, 80); // Mi
+      press(0x80, 64, 0); // released
+      press(0x90, 67, 80); // Sol
+      press(0x90, 67, 0); // released, the other way of saying it
+    });
+    const heard = await page.locator('.trail .chip-name').allInnerTexts();
+    if (heard.join(' ') !== 'Mi Sol') throw new Error(`heard: ${heard.join(' ')}`);
+    if (errors.length) throw new Error(errors.join('\n'));
+  } finally {
+    await close();
+  }
 });
 
 check('offline: site and voices', async () => {

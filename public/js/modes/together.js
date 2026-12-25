@@ -36,12 +36,13 @@ function playChord(chord, secondsPerBeat, delay = 0) {
 // Only the mic listens to the piano: the tablet must be quiet, or it would hear itself.
 const mustBeQuiet = () => micActive() && !midiConnected();
 
-export async function duetStep(stage, kb, song, signal, startCard) {
+export async function duetStep(stage, kb, song, signal, startCard, onMistake) {
   await startCard(stage, '🤝', mustBeQuiet() ? T.duetCable : T.songDuet, signal);
   const starts = startsOf(flatten(song));
   const chords = chordList(song);
   return playPassage(stage, kb, song, {
     listen: false,
+    onMistake,
     onRight(k, beats) {
       for (const c of chords) if (c.at >= starts[k] && c.at < starts[k] + beats) playChord(c, BEAT, (c.at - starts[k]) * BEAT);
     },

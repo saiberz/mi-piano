@@ -1,7 +1,7 @@
 // Learning a song in 4 steps: listen, learn it in parts, read it, and play it with hidden notes.
 import { h, sleep, speak, topbar, starsRow, bigButton, hand } from '../ui.js';
 import { songById } from '../lessons/data.js';
-import { prog, settings, starsFor } from '../settings.js';
+import { prog, settings, starsFor, lyricOf } from '../settings.js';
 import { T, pick, PRAISE } from '../i18n.js';
 import { gameLayout } from './lesson.js';
 import { finishScreen } from './finish.js';
@@ -65,7 +65,8 @@ export async function songStep(root, signal, id, num) {
   const { stage, kb } = gameLayout(root, signal, `${step.emoji} ${song.title}`, `#/cancion/${id}`);
 
   // mistakes, null (nothing to score) or { stars, text, advice }
-  const result = await step.run(stage, kb, song, signal, startCard);
+  const missed = []; // index of the expected note, once for each mistake
+  const result = await step.run(stage, kb, song, signal, startCard, (k) => missed.push(k));
   if (extra) prog.finishExtra(id, n);
   else prog.finishSongStep(id, n);
   if (n === 6) return showRhythm(stage, id, song, result);
@@ -77,17 +78,58 @@ export async function songStep(root, signal, id, num) {
     prog.songPlayed(id, mistakes);
   }
   const next = STEPS[n] || EXTRAS[n - STEPS.length];
+  const buttons = [
+    [`↺ ${T.again}`, () => window.dispatchEvent(new Event('hashchange')), 'secondary'],
+    next
+      ? [`${next.emoji} ${next.title} ➜`, () => (location.hash = `#/cancion/${id}/${n + 1}`), 'primary']
+      : [`🎵 ${T.songs}`, () => (location.hash = '#/canciones'), 'primary'],
+  ];
+  const part = scored ? hardPart(song, missed) : null;
+  let start;
+  const wantsPractice = new Promise((resolve) => (start = resolve));
   finishScreen(stage, {
     stars: scored ? starsFor(mistakes) : null,
     sticker: scored ? song.emoji : step.emoji,
     newSticker: scored && !hadSticker,
-    buttons: [
-      [`↺ ${T.again}`, () => window.dispatchEvent(new Event('hashchange')), 'secondary'],
-      next
-        ? [`${next.emoji} ${next.title} ➜`, () => (location.hash = `#/cancion/${id}/${n + 1}`), 'primary']
-        : [`🎵 ${T.songs}`, () => (location.hash = '#/canciones'), 'primary'],
-    ],
+    hard: part && { lyric: lyricOf(song, part.phrase), start },
+    buttons,
   });
+  if (!part) return;
+  await wantsPractice;
+  const clean = await practicePart(stage, kb, song, part, signal);
+  finishScreen(stage, { message: clean ? T.hardDone : T.goodTry, sticker: '💪', buttons });
+}
+
+const HARD_MISTAKES = 2; // one slip isn't a hard part
+const HARD_ROUNDS = 3;
+const SLOW_BEAT = 0.9; // seconds per beat
+
+// The phrase with the most mistakes, or null. Phrases with the same melody count together.
+export function hardPart(song, missed) {
+  const notes = flatten(song);
+  const parts = new Map(); // melody -> { phrase, from, to, mistakes }
+  const partOf = song.phrases.map((_, phrase) => {
+    const from = notes.findIndex((n) => n.phrase === phrase);
+    const to = notes.findLastIndex((n) => n.phrase === phrase) + 1;
+    const melody = JSON.stringify(notes.slice(from, to).map((n) => [n.m, n.beats]));
+    if (!parts.has(melody)) parts.set(melody, { phrase, from, to, mistakes: 0 });
+    return parts.get(melody);
+  });
+  for (const k of missed) partOf[notes[k].phrase].mistakes++;
+  const [worst] = [...parts.values()].sort((a, b) => b.mistakes - a.mistakes);
+  return worst.mistakes >= HARD_MISTAKES ? worst : null;
+}
+
+// Hears the part slowly and plays it, until it comes out without mistakes (3 times at most). True if it did.
+// It doesn't change the song's stars.
+async function practicePart(stage, kb, song, { from, to }, signal) {
+  for (let round = 1; round <= HARD_ROUNDS; round++) {
+    await demoPassage(stage, kb, song, { from, to, beat: SLOW_BEAT, subtitle: `🐢 ${T.hardListen}` }, signal);
+    speak(T.yourTurn);
+    const mistakes = await playPassage(stage, kb, song, { from, to, listen: false, subtitle: `💪 Vuelta ${round} de ${HARD_ROUNDS}` }, signal);
+    if (mistakes === 0) return true;
+  }
+  return false;
 }
 
 function showRhythm(stage, id, song, { stars, text, advice }) {
@@ -161,20 +203,20 @@ async function partsStep(stage, kb, song, signal) {
   return null;
 }
 
-async function readStep(stage, kb, song, signal) {
+async function readStep(stage, kb, song, signal, _start, onMistake) {
   // Finger numbers only on songs he already finished with any finger. They are never checked.
   const fingers = settings.get().fingers && prog.stars('songs', song.id) > 0 && !!fingerOf(song);
   if (fingers) await startCard(stage, '🖐️', T.fingersTip, signal, hand([1, 2, 3, 4, 5]));
   else await startCard(stage, '👀', T.songRead, signal);
-  return playPassage(stage, kb, song, { fingers }, signal);
+  return playPassage(stage, kb, song, { fingers, onMistake }, signal);
 }
 
-async function magicStep(stage, kb, song, signal) {
+async function magicStep(stage, kb, song, signal, _start, onMistake) {
   await startCard(stage, '🎩', T.songMagic, signal);
   const share = prog.songSteps(song.id) >= STEPS.length ? 0.5 : 0.25;
   const rest = flatten(song).map((_, k) => k).slice(1); // the first note is always visible
   const hidden = new Set();
   const count = Math.round(rest.length * share);
   while (hidden.size < count) hidden.add(pick(rest));
-  return playPassage(stage, kb, song, { hidden, listen: false }, signal);
+  return playPassage(stage, kb, song, { hidden, listen: false, onMistake }, signal);
 }

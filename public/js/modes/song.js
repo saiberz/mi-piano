@@ -64,22 +64,22 @@ export function songCard(stage, song, notes, { subtitle, hidden = new Set(), fin
 }
 
 // The site plays notes from..to while they light up.
-async function demo(card, kb, notes, from, to, signal) {
+async function demo(card, kb, notes, from, to, signal, beat = BEAT) {
   stopVoice();
   for (let k = from; k < to; k++) {
     card.show(k);
     kb.highlight([notes[k].m]);
-    playNote(notes[k].m, Math.max(0.4, notes[k].beats * BEAT * 1.2));
-    await sleep(notes[k].beats * BEAT * 1000 * 0.85, signal);
+    playNote(notes[k].m, Math.max(0.4, notes[k].beats * beat * 1.2));
+    await sleep(notes[k].beats * beat * 1000 * 0.85, signal);
     kb.highlight([]); // a gap, so repeated notes are seen as separate
-    await sleep(notes[k].beats * BEAT * 1000 * 0.15, signal);
+    await sleep(notes[k].beats * beat * 1000 * 0.15, signal);
   }
 }
 
-export async function demoPassage(stage, kb, song, { from = 0, to, subtitle } = {}, signal) {
+export async function demoPassage(stage, kb, song, { from = 0, to, subtitle, beat } = {}, signal) {
   const notes = flatten(song);
   const card = songCard(stage, song, notes, { subtitle });
-  await demo(card, kb, notes, from, to ?? notes.length, signal);
+  await demo(card, kb, notes, from, to ?? notes.length, signal, beat);
   await sleep(300, signal);
 }
 
@@ -90,7 +90,8 @@ export async function demoPassage(stage, kb, song, { from = 0, to, subtitle } = 
 //  fingers: show which finger to use (never checked)
 //  hands: 'left' plays it an octave lower; 'alternate' changes hands every phrase
 //  onRight: (index, beats) => called for each right note
-export async function playPassage(stage, kb, song, { from = 0, to, help = 'hint', hidden = new Set(), listen = true, subtitle, fingers = false, hands, onRight } = {}, signal) {
+//  onMistake: (index) => called for each mistake, with the note that was expected
+export async function playPassage(stage, kb, song, { from = 0, to, help = 'hint', hidden = new Set(), listen = true, subtitle, fingers = false, hands, onRight, onMistake } = {}, signal) {
   const notes = flatten(song);
   const isLeft = (phrase) => hands === 'left' || (hands === 'alternate' && phrase % 2 === 0);
   const keyOf = (n) => (isLeft(n.phrase) ? n.m - 12 : n.m);
@@ -173,6 +174,7 @@ export async function playPassage(stage, kb, song, { from = 0, to, help = 'hint'
     }
     mistakes++;
     misses++;
+    onMistake?.(i);
     kb.flash(midi, 'bad');
     oopsSound();
     card.view().shake(card.local(i));
