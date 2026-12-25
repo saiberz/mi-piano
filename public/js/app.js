@@ -10,6 +10,8 @@ import { ac } from './audio.js';
 import { stopVoice } from './voice.js';
 import { frogGame } from './modes/frog.js';
 import { readGame } from './modes/read.js';
+import { drumGame } from './modes/drum.js';
+import { earGame } from './modes/ear.js';
 import { cheatsheet } from './cheatsheet.js';
 import { todayScreen } from './modes/today.js';
 import { progressScreen } from './modes/progress.js';
@@ -31,6 +33,8 @@ const routes = [
   [/^#\/practica$/, practice],
   [/^#\/rana$/, frogGame],
   [/^#\/leer$/, readGame],
+  [/^#\/tambor$/, drumGame],
+  [/^#\/oido$/, earGame],
   [/^#\/stickers$/, stickers],
   [/^#\/ajustes$/, adultsOnly(T.settings, settingsScreen)],
   [/^#\/avance$/, adultsOnly('Su avance', progressScreen)],

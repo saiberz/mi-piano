@@ -35,6 +35,8 @@ export function menu(root) {
         tile('#/practica', '🧩', '¿Dónde está?', 't6'),
         tile('#/rana', '🐸', '¿Qué nota es?', 't7'),
         tile('#/leer', '📖', T.readTitle, 't8'),
+        tile('#/tambor', '🥁', T.drumTitle, 't9'),
+        tile('#/oido', '👂', T.earTitle, 't10'),
         tile('#/stickers', '⭐', T.stickers, 't5'),
       ),
     ),

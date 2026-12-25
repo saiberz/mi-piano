@@ -48,10 +48,15 @@ function songRow(song) {
 
 // Expected notes in a row; a wrong one shows what he played under it.
 function sessionRow(s) {
+  const when = new Date(s.t).toLocaleString('es', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  if (s.tries) {
+    const { right, wrong } = s.tries;
+    return h('p', { class: 'session' }, when, ' · ', h('b', null, s.title), ` · ${right} ${right === 1 ? 'acierto' : 'aciertos'}, ${wrong} ${wrong === 1 ? 'error' : 'errores'}`);
+  }
   const wrong = s.notes.filter((n) => !n[2]).length;
   return h('details', { class: 'session' },
     h('summary', null,
-      new Date(s.t).toLocaleString('es', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }),
+      when,
       ' · ', h('b', null, s.title), ` · ${s.notes.length} notas, ${wrong} ${wrong === 1 ? 'error' : 'errores'}`),
     h('div', { class: 'heard' }, s.notes.map(([want, played, ok]) =>
       h('span', { class: `heard-note ${ok ? '' : 'miss'}` },

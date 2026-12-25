@@ -59,13 +59,24 @@ export function expect(getNotes) {
 }
 export const expecting = () => current;
 
+function openSession() {
+  if (session) return;
+  session = { t: Date.now(), title, notes: [] };
+  data.sessions.push(session);
+  data.sessions.splice(0, data.sessions.length - MAX_SESSIONS);
+}
+
+// For games that aren't about finding a key (rhythm, ear): only how many came out right.
+export function recordTry(ok) {
+  openSession();
+  session.tries ??= { right: 0, wrong: 0 };
+  session.tries[ok ? 'right' : 'wrong']++;
+  saveSoon();
+}
+
 // midi null: he didn't play it in time.
 export function record(targets, midi, ok) {
-  if (!session) {
-    session = { t: Date.now(), title, notes: [] };
-    data.sessions.push(session);
-    data.sessions.splice(0, data.sessions.length - MAX_SESSIONS);
-  }
+  openSession();
   const wanted = targets.length === 1 ? targets[0] : null; // null: any of a group, like "a white key"
   if (session.notes.length < MAX_NOTES) session.notes.push([wanted, midi, ok ? 1 : 0]);
   if (wanted !== null && midi !== null) {

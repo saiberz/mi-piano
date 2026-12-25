@@ -2,6 +2,7 @@
 //   node scripts/data-check.mjs
 import assert from 'node:assert/strict';
 import { LESSONS, SONGS, songById } from '../public/js/lessons/data.js';
+import { RHYTHMS, compareRhythm } from '../public/js/rhythm.js';
 import { ORDER } from '../public/js/today.js';
 
 const beatsOf = (n) => (Array.isArray(n) ? n[1] : 1);
@@ -17,5 +18,12 @@ for (const song of SONGS) {
 }
 for (const l of LESSONS) for (const s of l.steps) if (s.kind === 'song') assert.ok(songById(s.song), `${l.id}: song ${s.song}`);
 assert.deepEqual([...ORDER].sort(), [...LESSONS, ...SONGS].map((x) => x.id).sort(), 'today.js ORDER has every lesson and song once');
+// Every rhythm is accepted at any speed and a bit unevenly; even hits only pass for an even rhythm.
+for (const beats of RHYTHMS.flat()) {
+  const hits = (ms, wobble = 0) => beats.reduce((t, b, i) => [...t, t.at(-1) + b * ms * (1 + (i % 2 ? wobble : -wobble))], [0]).slice(0, -1);
+  for (const ms of [300, 650, 1200]) assert.ok(compareRhythm(beats, hits(ms, 0.1)).every(Boolean), `rhythm ${beats} at ${ms} ms`);
+  const isEven = new Set(beats.slice(0, -1)).size === 1;
+  assert.equal(compareRhythm(beats, beats.map((_, i) => i * 500)).every(Boolean), isEven, `even hits for ${beats}`);
+}
 console.log(`ok   ${SONGS.length} songs, ${LESSONS.length} lessons`);
 process.exit(0);

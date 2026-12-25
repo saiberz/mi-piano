@@ -35,7 +35,8 @@ Object.values(HINTS).forEach(add);
 PRAISE.forEach(add);
 [T.yourTurn, T.locked, T.done, T.newSticker, T.parrot, T.record, T.goodTry, T.frogQ, T.levelUp,
   T.stepLocked, T.songListen, T.songParts, T.songRead, T.songMagic, T.readGame,
-  T.todayIntro, T.todayGo, T.todayDone, T.hardPart, T.hardDone, T.songDuet, T.duetCable, T.songRhythm, T.rhythmFast, T.rhythmSlow, T.fingersTip].forEach(add);
+  T.todayIntro, T.todayGo, T.todayDone, T.drumIntro, T.drumAgain, T.earHighLow, T.earNotes, T.earLow, T.earHigh,
+  T.hardPart, T.hardDone, T.songDuet, T.duetCable, T.songRhythm, T.rhythmFast, T.rhythmSlow, T.fingersTip].forEach(add);
 
 // ---- record ----
 fs.mkdirSync(OUT, { recursive: true });

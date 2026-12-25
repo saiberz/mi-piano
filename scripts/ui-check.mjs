@@ -62,9 +62,10 @@ async function open(hash, { progress = DONE, speed = SPEED, sw = false } = {}) {
 }
 
 // Plays like a child who gets some notes wrong. Resolves at the end screen.
+// The drum game is played by reading its blocks; evenDrum: always even hits, so most rhythms are wrong.
 // clumsy: words of a phrase where he misses the first try of every note. perfect: no mistakes at all.
-function playToTheEnd(page, { clumsy, perfect } = {}) {
-  return page.evaluate(async ({ limit, clumsy, perfect }) => {
+function playToTheEnd(page, { clumsy, perfect, evenDrum } = {}) {
+  return page.evaluate(async ({ limit, clumsy, perfect, evenDrum }) => {
     const { emit } = await import('./js/input/index.js');
     const { expecting } = await import('./js/log.js');
     const timing = /\/6$/.test(location.hash);
@@ -74,6 +75,20 @@ function playToTheEnd(page, { clumsy, perfect } = {}) {
     let count = 0;
     while (Date.now() < deadline) {
       if (document.querySelector('.card.finish')) return count;
+      const drum = document.querySelector('.drum[data-turn]');
+      if (drum) {
+        // a pretend clock, so a busy computer doesn't change the rhythm
+        const { now } = performance;
+        let at = performance.now();
+        performance.now = () => at;
+        for (const b of drum.querySelectorAll('.drum-block')) {
+          emit(60, 'midi');
+          count++;
+          at += (evenDrum ? 1 : Number(b.dataset.beats)) * 800;
+        }
+        performance.now = now;
+        while (document.querySelector('.drum[data-turn]')) await wait(1);
+      }
       const now = expecting();
       if (now && now.id !== last) {
         last = now.id;
@@ -92,7 +107,7 @@ function playToTheEnd(page, { clumsy, perfect } = {}) {
       await wait(timing ? 1 : 5);
     }
     throw new Error(`frozen after ${count} notes: ${document.querySelector('.stage')?.innerText.slice(0, 120)}`);
-  }, { limit: LIMIT_MS, clumsy, perfect });
+  }, { limit: LIMIT_MS, clumsy, perfect, evenDrum });
 }
 
 const checks = [];
@@ -113,7 +128,7 @@ const activity = (hash, options) => check(hash, async () => {
 for (const s of SONGS) for (const n of [2, 3, 4, 5, 6]) activity(`#/cancion/${s.id}/${n}`);
 for (const s of SONGS) activity(`#/cancion/${s.id}/1`);
 for (const l of LESSONS) activity(`#/leccion/${l.id}`);
-for (const g of ['practica', 'leer', 'rana', 'simon']) activity(`#/${g}`);
+for (const g of ['practica', 'leer', 'rana', 'simon', 'tambor', 'oido']) activity(`#/${g}`);
 
 check('screens', async () => {
   for (const progress of [DONE, {}]) {
@@ -142,6 +157,35 @@ check('today, from the first day', async () => {
   if (errors.length) throw new Error(errors.join('\n'));
   if (steps < 2 || log.sessions.length < 2) throw new Error(`${steps} steps, ${log.sessions.length} logged`);
   return `${steps} steps`;
+});
+
+check('drum: right and wrong rhythms', async () => {
+  const play = async (level, options) => {
+    const { page, errors, close } = await open('#/tambor', { progress: { drumLevel: level } });
+    try {
+      await playToTheEnd(page, options);
+      const stars = await page.locator('.card.finish .stars .on').count();
+      if (errors.length) throw new Error(errors.join('\n'));
+      await page.evaluate(() => (location.hash = '#/avance'));
+      if (!(await page.locator('.session').innerText()).includes('El tambor')) throw new Error('not in the log');
+      return stars;
+    } finally {
+      await close();
+    }
+  };
+  const stars = await Promise.all([play(0), play(2), play(2, { evenDrum: true })]);
+  if (stars.join() !== '3,3,1') throw new Error(`stars: ${stars}`);
+});
+
+check('ear: every level', async () => {
+  for (const earLevel of [0, 1, 2]) {
+    const { page, errors, close } = await open('#/oido', { progress: { earLevel } });
+    await playToTheEnd(page, { perfect: true });
+    const stars = await page.locator('.card.finish .stars .on').count();
+    const now = await page.evaluate(() => JSON.parse(localStorage.getItem('mipiano.progress')).earLevel);
+    await close();
+    if (errors.length || stars !== 3 || now !== Math.min(2, earLevel + 1)) throw new Error(`level ${earLevel}: ${stars} stars, then level ${now}\n${errors.join('\n')}`);
+  }
 });
 
 check('hard part of a song', async () => {

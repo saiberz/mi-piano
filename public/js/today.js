@@ -12,11 +12,14 @@ export const ORDER = [
   'martinillo', 'navidad', 'concierto', 'manos', 'negras', 'rodolfo', 'cumple', 'elisa',
 ];
 
+// anytime: needs no lesson before. The others need Do, Re, Mi.
 const GAMES = [
   { href: '#/practica', emoji: '🧩', title: '¿Dónde está?' },
   { href: '#/leer', emoji: '📖', title: T.readTitle },
   { href: '#/rana', emoji: '🐸', title: '¿Qué nota es?' },
-  { href: '#/simon', emoji: '🦜', title: T.simon },
+  { href: '#/simon', emoji: '🦜', title: T.simon, anytime: true },
+  { href: '#/tambor', emoji: '🥁', title: T.drumTitle, anytime: true },
+  { href: '#/oido', emoji: '👂', title: T.earTitle, anytime: true },
 ];
 
 function nextNew() {
@@ -38,7 +41,7 @@ function nextNew() {
 function plan() {
   const fresh = nextNew();
   const due = songById(prog.dueSong());
-  const games = prog.stars('lessons', 'doremi') ? GAMES : GAMES.slice(-1); // the others need Do, Re, Mi
+  const games = prog.stars('lessons', 'doremi') ? GAMES : GAMES.filter((g) => g.anytime);
   const day = Math.floor(Date.now() / 86400000);
   return [
     due && due.id !== fresh.song && { kind: T.toRemember, href: `#/cancion/${due.id}/3`, emoji: due.emoji, title: due.title },
