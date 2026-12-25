@@ -1,4 +1,5 @@
 // Settings and progress, saved in the browser (localStorage).
+import { songById } from './lessons/data.js';
 
 const SKEY = 'mipiano.settings';
 const PKEY = 'mipiano.progress';
@@ -95,7 +96,7 @@ export const prog = {
   },
   // The finished song that most needs a review, or null.
   dueSong(now = Date.now()) {
-    const due = Object.keys(progress.songs).filter((id) => progress.songs[id] > 0 && overdue(id, now) >= 0);
+    const due = Object.keys(progress.songs).filter((id) => songById(id) && progress.songs[id] > 0 && overdue(id, now) >= 0);
     return due.sort((a, b) => overdue(b, now) - overdue(a, now))[0] || null;
   },
   songPlayed(id, mistakes, now = Date.now()) {

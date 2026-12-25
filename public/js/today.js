@@ -8,7 +8,7 @@ const KEY = 'mipiano.today';
 
 // Lessons and songs from easy to hard. Songs come right after the lesson that teaches their notes.
 export const ORDER = [
-  'conoce', 'do', 'doremi', 'bollitos', 'corderito', 'fasol', 'himno', 'santos', 'lasi', 'pollitos', 'estrellita',
+  'conoce', 'do', 'doremi', 'fasol', 'corderito', 'himno', 'santos', 'lasi', 'pollitos', 'estrellita',
   'martinillo', 'navidad', 'concierto', 'manos', 'negras', 'rodolfo', 'cumple', 'elisa',
 ];
 
@@ -56,12 +56,18 @@ function save(state) {
 }
 
 // Today's session: { date, items: [{ kind, href, emoji, title }], done }. A new one each day.
+// A saved session can have a song that the site no longer has: then it's chosen again.
+const stillThere = ({ href }) => {
+  const [, song] = /^#\/cancion\/([\w-]+)/.exec(href) || [];
+  return !song || !!songById(song);
+};
+
 export function today() {
   let state;
   try {
     state = JSON.parse(localStorage.getItem(KEY));
   } catch { /* start again */ }
-  return state?.date === dayKey() ? state : save({ date: dayKey(), items: plan(), done: 0 });
+  return state?.date === dayKey() && state.items.every(stillThere) ? state : save({ date: dayKey(), items: plan(), done: 0 });
 }
 
 export const anotherRound = () => save({ date: dayKey(), items: plan(), done: 0 });

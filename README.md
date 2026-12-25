@@ -4,6 +4,7 @@ A Spanish piano-learning site for a 6-year-old beginner. Static files only (`pub
 
 - **Lessons**: Conoce tu piano → Do → Do-Re-Mi → Fa-Sol → La-Si-Do → Gran concierto
 - **Songs**: each song has four steps: listen, learn it in parts, read it, and play it with hidden notes. The next key only glows when he is stuck. Finished songs come back for review after a few days.
+- **Melodies**: each song in `public/js/lessons/data.js` names the published score it was compared with. Never add one from memory.
 - **Playing together**: "A dúo" (the tablet adds chords and waits for him) and "Con ritmo" (a steady beat to follow). With only the microphone the tablet has to stay quiet, so these are best with the USB cable.
 - **¡A tocar!**: one button for a short daily session: something to remember, something new and a game (`public/js/today.js`).
 - **The hard part**: after a song, he can practise slowly the phrase he missed most, until it comes out right (3 rounds at most).

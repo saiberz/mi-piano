@@ -7,6 +7,7 @@ import { ORDER } from '../public/js/today.js';
 
 const beatsOf = (n) => (Array.isArray(n) ? n[1] : 1);
 for (const song of SONGS) {
+  assert.match(song.source || '', /^https:/, `${song.id}: needs the published score it was compared with`);
   assert.equal(song.chords?.length, song.phrases.length, `${song.id}: one chord line per phrase`);
   song.phrases.forEach((p, i) => {
     const notes = p.notes.reduce((a, n) => a + beatsOf(n), 0);

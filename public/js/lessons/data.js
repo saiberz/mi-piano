@@ -1,8 +1,9 @@
 // Lessons and songs, as plain data. Notes are MIDI numbers (60 = Do central).
+// source: the published score that the melody was compared with, note by note. Never write a melody from memory.
 // Song notes: a number (1 beat) or [midi, beats].
 // Song chords (for playing together): one text per phrase, 'chord:beats ...', '-' is silence.
 // meter: beats in each bar (4 if missing). pulse: length of one beat light (1 if missing). pickup: beats before the first bar.
-import { G3, A3, B3, C4, D4, E4, F4, G4, A4, B4, C5, D5, Ds5, E5, WHITE_C4_C5 } from '../notes.js';
+import { G3, A3, B3, C4, D4, E4, F4, G4, A4, B4, C5, D5, Ds5, E5, Gs4, WHITE_C4_C5 } from '../notes.js';
 
 const WHITE = WHITE_C4_C5;
 const BLACK_2 = [61, 63];
@@ -10,17 +11,8 @@ const BLACK_3 = [66, 68, 70];
 
 export const SONGS = [
   {
-    id: 'bollitos', title: 'Bollitos calientes', emoji: '🥐', level: 1,
-    chords: ['C:1 G:1 C:2', 'C:1 G:1 C:2', 'C:2 G:2', 'C:1 G:1 C:2'],
-    phrases: [
-      { lyric: 'Bollitos calientes', notes: [E4, D4, [C4, 2]] },
-      { lyric: 'bollitos calientes', notes: [E4, D4, [C4, 2]] },
-      { lyric: 'uno, dos, tres, cuatro… ¡y cinco, seis, siete, ocho!', notes: [[C4, .5], [C4, .5], [C4, .5], [C4, .5], [D4, .5], [D4, .5], [D4, .5], [D4, .5]] },
-      { lyric: '¡bollitos calientes!', notes: [E4, D4, [C4, 2]] },
-    ],
-  },
-  {
     id: 'corderito', title: 'María tenía un corderito', emoji: '🐑', level: 1,
+    source: 'https://abcnotation.com/tunePage?a=trillian.mit.edu/~jc/music/abc/mirror/musicaviva.com/england/mary-had-a-little-lamb-g/0000',
     chords: ['C:8', 'G:4 C:4', 'C:8', 'G:4 C:4'],
     phrases: [
       { lyric: 'María tenía un corderito', notes: [E4, D4, C4, D4, E4, E4, [E4, 2]] },
@@ -31,6 +23,8 @@ export const SONGS = [
   },
   {
     id: 'himno', title: 'Himno de la alegría', emoji: '😊', level: 2,
+    // The first two lines of the melody, without the middle part.
+    source: 'https://en.wikipedia.org/wiki/Ode_to_Joy',
     chords: ['C:4 G:4', 'C:6 G:2', 'C:4 G:4', 'C:4 G:2 C:2'],
     phrases: [
       { lyric: 'Escucha hermano la canción', notes: [E4, E4, F4, G4, G4, F4, E4, D4] },
@@ -42,6 +36,8 @@ export const SONGS = [
   {
     // Only Do, Mi, Fa, Sol and Re: a five-finger song.
     id: 'santos', title: 'Cuando los santos', emoji: '🎺', level: 2,
+    // Two notes are split to fit the Spanish words ("yo también quiero ir con ellos").
+    source: 'https://de.wikipedia.org/wiki/When_the_Saints_Go_Marching_In',
     pickup: 3, chords: ['-:3 C:5', '-:3 C:5', '-:3 C:8 G:5', '-:3 C:8 F:6', '-:2 C:6 G:2 C:4'],
     phrases: [
       { lyric: 'Cuando los santos', notes: [C4, E4, F4, [G4, 5]] },
@@ -53,6 +49,8 @@ export const SONGS = [
   },
   {
     id: 'pollitos', title: 'Los pollitos dicen', emoji: '🐥', level: 2,
+    // Sung differently from place to place; this is the version of that songbook.
+    source: 'https://www.imageneseducativas.com/wp-content/uploads/2019/09/CANCIONERO-INFANTIL_Parte1.pdf',
     chords: ['C:4', 'F:2 C:2', 'F:2 C:2', 'G:2 C:2', 'C:4', 'F:2 C:2', 'F:2 C:2', 'G:2 C:2'],
     phrases: [
       { lyric: 'Los pollitos dicen', notes: [[C4, .5], [D4, .5], [E4, .5], [F4, .5], G4, G4] },
@@ -67,6 +65,7 @@ export const SONGS = [
   },
   {
     id: 'estrellita', title: 'Estrellita, ¿dónde estás?', emoji: '⭐', level: 3,
+    source: 'https://en.wikipedia.org/wiki/Twinkle,_Twinkle,_Little_Star',
     chords: ['C:4 F:2 C:2', 'F:2 C:2 G:2 C:2', 'C:2 F:2 C:2 G:2', 'C:2 F:2 C:2 G:2', 'C:4 F:2 C:2', 'F:2 C:2 G:2 C:2'],
     phrases: [
       { lyric: 'Estrellita, ¿dónde estás?', notes: [C4, C4, G4, G4, A4, A4, [G4, 2]] },
@@ -79,6 +78,7 @@ export const SONGS = [
   },
   {
     id: 'martinillo', title: 'Martinillo', emoji: '🔔', level: 3,
+    source: 'https://en.wikipedia.org/wiki/Fr%C3%A8re_Jacques',
     chords: ['C:8', 'C:8', 'C:4', 'C:4', 'C:1 G:1 C:2 C:1 G:1 C:2'],
     phrases: [
       { lyric: 'Martinillo, Martinillo', notes: [C4, D4, E4, C4, C4, D4, E4, C4] },
@@ -90,6 +90,7 @@ export const SONGS = [
   },
   {
     id: 'navidad', title: 'Navidad, Navidad', emoji: '🎄', level: 3,
+    source: 'https://abcnotation.com/tunePage?a=pghardy.net/tunebooks/pgh_xmas_tunebook/0034',
     chords: ['C:8', 'C:8', 'F:4 C:4', 'G:8', 'C:8', 'C:8', 'F:4 C:4', 'G:4 C:4'],
     phrases: [
       { lyric: 'Navidad, Navidad', notes: [E4, E4, [E4, 2], E4, E4, [E4, 2]] },
@@ -106,6 +107,7 @@ export const SONGS = [
     // Two verses, bridge and verse, as sung in Peru. The lyrics are under copyright, so two verses
     // have no words here; the family can write them in Ajustes. One syllable per note.
     id: 'rodolfo', title: 'Rodolfo el reno', emoji: '🦌', level: 4, ownWords: true,
+    source: 'https://pianoandsynth.com/rudolph-the-red-nosed-reindeer-mastering-christmas-songs-on-the-piano-and-keyboard/',
     chords: ['C:8', 'C:4 G:4', 'G:8', 'G:4 C:4', 'C:8', 'C:4 G:4', 'G:8', 'G:4 C:4', 'F:4 C:3.5', 'F:4.5 C:4', 'G:8', 'G:8', 'C:8', 'C:4 G:4', 'G:8', 'G:4 C:4'],
     phrases: [
       { lyric: 'Era Rodolfo un reno 🦌', notes: [[G4, .5], A4, [G4, .5], E4, C5, A4, [G4, 3]] },
@@ -129,6 +131,7 @@ export const SONGS = [
   {
     // As sung in Peru: first in English, then in Spanish.
     id: 'cumple', title: 'Cumpleaños feliz', emoji: '🎂', level: 4,
+    source: 'https://en.wikipedia.org/wiki/Happy_Birthday_to_You',
     meter: 3, pickup: 1, chords: ['-:1 C:3 G:2', '-:1 G:3 C:2', '-:1 C:3 F:3', '-:1 C:2 G:1 C:2', '-:1 C:3 G:2', '-:1 G:3 C:2', '-:1 C:3 F:3', '-:1 C:2 G:1 C:2'],
     phrases: [
       { lyric: 'Happy birthday to you', notes: [[G3, .75], [G3, .25], A3, G3, C4, [B3, 2]] },
@@ -142,12 +145,13 @@ export const SONGS = [
     ],
   },
   {
-    // Main theme, right hand only. Beethoven's Sol♯ is left out, so Re♯ is the only black key.
+    // Main theme, right hand only.
     id: 'elisa', title: 'Para Elisa', emoji: '🌹', level: 5,
+    source: 'https://www.mutopiaproject.org/ftp/BeethovenLv/WoO59/fur_Elise_WoO59/fur_Elise_WoO59.ly',
     meter: 3, pulse: .5, pickup: 1, chords: ['-:4 Am:1.5', 'Am:1.5 E:3 Am:2', '-:4 Am:1.5', 'Am:1.5 E:3 Am:3'],
     phrases: [
       { lyric: 'Una tecla negra y una blanca…', notes: [[E5, .5], [Ds5, .5], [E5, .5], [Ds5, .5], [E5, .5], [B4, .5], [D5, .5], [C5, .5], [A4, 1.5]] },
-      { lyric: 'sube la escalera', notes: [[C4, .5], [E4, .5], [A4, .5], [B4, 1.5], E4, [B4, .5], [C5, 2]] },
+      { lyric: 'sube la escalera', notes: [[C4, .5], [E4, .5], [A4, .5], [B4, 1.5], [E4, .5], [Gs4, .5], [B4, .5], [C5, 1.5], [E4, .5]] },
       { lyric: '¡Otra vez!', notes: [[E5, .5], [Ds5, .5], [E5, .5], [Ds5, .5], [E5, .5], [B4, .5], [D5, .5], [C5, .5], [A4, 1.5]] },
       { lyric: 'y termina suave', notes: [[C4, .5], [E4, .5], [A4, .5], [B4, 1.5], [E4, .5], [C5, .5], [B4, .5], [A4, 3]] },
     ],
@@ -196,7 +200,7 @@ export const LESSONS = [
       { kind: 'intro', emoji: '🖐️', text: 'Usa tu mano derecha. Dedo uno, el pulgar, en Do. Dedo dos en Re. Dedo tres en Mi.', notes: [C4, D4, E4], fingers: [1, 2, 3] },
       { kind: 'find', rounds: 8, pool: [C4, D4, E4] },
       { kind: 'simon', pool: [C4, D4, E4], start: 2, max: 3 },
-      { kind: 'song', song: 'bollitos' },
+      { kind: 'song', song: 'corderito', phrases: 1 }, // this part only has Do, Re and Mi
     ],
   },
   {
@@ -247,10 +251,10 @@ export const LESSONS = [
         { label: 'Do con la mano derecha', notes: [C4], emoji: '👉', exact: true },
         { label: 'Mi con la mano derecha', notes: [E4], emoji: '👉', exact: true },
       ] },
-      { kind: 'intro', emoji: '🥐', text: 'Ahora toca Bollitos calientes solo con la mano izquierda. Sigue la tecla que brilla.' },
-      { kind: 'song', song: 'bollitos', hands: 'left' },
+      { kind: 'intro', emoji: '🐑', text: 'Ahora toca el comienzo del corderito solo con la mano izquierda. Sigue la tecla que brilla.' },
+      { kind: 'song', song: 'corderito', hands: 'left', phrases: 2 },
       { kind: 'intro', emoji: '🙌', text: '¡Muy bien! Ahora un pedacito con cada mano.' },
-      { kind: 'song', song: 'bollitos', hands: 'alternate' },
+      { kind: 'song', song: 'corderito', hands: 'alternate' },
     ],
   },
   {

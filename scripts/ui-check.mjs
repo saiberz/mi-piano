@@ -132,13 +132,36 @@ for (const g of ['practica', 'leer', 'rana', 'simon', 'tambor', 'oido']) activit
 
 check('screens', async () => {
   for (const progress of [DONE, {}]) {
-    for (const hash of ['', '#/hoy', '#/lecciones', '#/canciones', '#/cancion/bollitos', '#/hoja', '#/libre', '#/stickers', '#/ajustes', '#/avance', '#/mic', '#/cable', '#/copia']) {
+    for (const hash of ['', '#/hoy', '#/lecciones', '#/canciones', '#/cancion/corderito', '#/hoja', '#/libre', '#/stickers', '#/ajustes', '#/avance', '#/mic', '#/cable', '#/copia']) {
       const { page, errors, close } = await open(hash, { progress });
       await page.waitForTimeout(150);
       const text = await page.locator('#app').innerText();
       await close();
       if (errors.length || text.length < 20) throw new Error(`${hash}: ${errors.join('\n') || 'empty screen'}`);
     }
+  }
+});
+
+// He had played a song that was removed: nothing gets stuck and his other progress is still there.
+check('progress with a removed song', async () => {
+  const { page, errors, close } = await open('', { progress: { lessons: { conoce: 3, do: 3, doremi: 3 }, songs: { bollitos: 3, himno: 2 }, songPath: { bollitos: 4, himno: 4 } } });
+  try {
+    await page.evaluate(() => {
+      const d = new Date();
+      const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      localStorage.setItem('mipiano.today', JSON.stringify({ date, done: 0, items: [{ kind: 'x', href: '#/cancion/bollitos/3', emoji: '🥐', title: 'Bollitos calientes' }] }));
+    });
+    for (const hash of ['#/hoy', '#/canciones', '#/stickers', '#/avance', '#/copia', '#/cancion/bollitos']) {
+      await page.evaluate((x) => (location.hash = x), hash);
+      await page.waitForTimeout(100);
+      if (/bollitos/i.test(await page.locator('#app').innerText())) throw new Error(`still in ${hash}`);
+    }
+    await page.evaluate(() => (location.hash = '#/hoy'));
+    const steps = await page.locator('.today-step').allInnerTexts();
+    if (!steps[0].includes('Himno')) throw new Error(`nothing to remember: ${steps}`);
+    if (errors.length) throw new Error(errors.join('\n'));
+  } finally {
+    await close();
   }
 });
 
@@ -285,7 +308,7 @@ check('cable test, from no permission to notes', async () => {
 });
 
 check('copy of his progress: save, lose, bring back, undo', async () => {
-  const { page, errors, close } = await open('#/cancion/bollitos/3', { speed: 20 });
+  const { page, errors, close } = await open('#/cancion/corderito/3', { speed: 20 });
   const stored = () => page.evaluate(() => ['progress', 'log', 'settings'].map((k) => localStorage.getItem(`mipiano.${k}`)));
   const file = page.locator('input[type=file]');
   try {

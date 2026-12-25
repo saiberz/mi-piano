@@ -38,7 +38,7 @@ export const char = (m) => CHARS[pc(m)] || { emoji: '⬛', name: noteName(m) };
 
 // Handy constants
 export const G3 = 55, A3 = 57, B3 = 59;
-export const C4 = 60, D4 = 62, E4 = 64, F4 = 65, G4 = 67, A4 = 69, B4 = 71, C5 = 72, D5 = 74, Ds5 = 75, E5 = 76;
+export const C4 = 60, D4 = 62, E4 = 64, F4 = 65, G4 = 67, Gs4 = 68, A4 = 69, B4 = 71, C5 = 72, D5 = 74, Ds5 = 75, E5 = 76;
 export const WHITE_C4_C5 = [C4, D4, E4, F4, G4, A4, B4, C5];
 
 // Where each note lives, using the black-key groups as landmarks (no stickers needed).
