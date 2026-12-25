@@ -48,7 +48,8 @@ export async function syncInputs() {
       inputStatus.midi = 'ok';
     } catch (e) {
       console.warn('midi', e);
-      inputStatus.midi = 'error';
+      inputStatus.midi = /NotAllowed|Security/.test(e.name) ? 'denied' : 'error';
+      inputStatus.midiError = `${e.name}: ${e.message}`;
     }
   } else if (!s.midi && midiActive()) {
     stopMidi();

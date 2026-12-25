@@ -163,8 +163,8 @@ export function settingsScreen(root, signal) {
   const renderStatus = () => {
     const mic = { ok: '🎤 Micrófono: escuchando', denied: '🎤 Micrófono: permiso denegado (actívalo en los ajustes de Chrome)', error: '🎤 Micrófono: no disponible', '': '🎤 Micrófono: apagado' }[inputStatus.mic];
     const devs = midiDeviceNames();
-    const midi = inputStatus.midi === 'ok' ? `🎹 USB: ${devs.length ? devs.join(', ') : 'conecta el teclado'}` : inputStatus.midi === 'error' ? '🎹 USB: este navegador no tiene MIDI' : '🎹 USB: apagado';
-    status.replaceChildren(mic, h('br'), midi, !window.isSecureContext && h('div', { class: 'warn' }, '⚠️ Abre el sitio con https:// para usar el micrófono y el USB.'));
+    const midi = inputStatus.midi === 'ok' ? `🎹 USB: ${devs.length ? devs.join(', ') : 'conecta el teclado'}` : inputStatus.midi === 'denied' ? '🎹 USB: permiso denegado (toca "Probar el cable")' : inputStatus.midi === 'error' ? '🎹 USB: este navegador no tiene MIDI' : '🎹 USB: apagado';
+    status.replaceChildren(mic, h('br'), midi, window.isSecureContext ? '' : h('div', { class: 'warn' }, '⚠️ Abre el sitio con https:// para usar el micrófono y el USB.'));
   };
   renderStatus();
   const onInputs = () => renderStatus();
@@ -184,7 +184,9 @@ export function settingsScreen(root, signal) {
         check('mic', 'Escuchar el piano con el micrófono', syncInputs),
         check('midi', 'Teclado conectado por cable USB (MIDI)', syncInputs),
         status,
-        h('a', { class: 'btn secondary small', href: '#/mic' }, '🎤 Probar el micrófono'),
+        h('div', { class: 'row' },
+          h('a', { class: 'btn secondary small', href: '#/cable' }, '🎹 Probar el cable'),
+          h('a', { class: 'btn secondary small', href: '#/mic' }, '🎤 Probar el micrófono')),
 
         h('h3', null, 'El teclado'),
         h('label', { class: 'opt col' }, 'Primera tecla (la más grave) del piano real',
@@ -215,6 +217,7 @@ export function settingsScreen(root, signal) {
         check('voice', 'Voz que lee las instrucciones'),
         h('label', { class: 'opt col' }, 'Sensibilidad del micrófono',
           h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s.micSensitivity, onInput: (e) => set({ micSensitivity: Number(e.target.value) }) })),
+        h('div', { class: 'row' }, h('a', { class: 'btn secondary small', href: '#/copia' }, '💾 Copia de su progreso')),
         bigButton('🗑️ Borrar progreso y stickers', () => {
           if (confirm('¿Borrar todo el progreso?')) prog.reset();
         }, 'danger small'),

@@ -1,6 +1,6 @@
 // "Probar el micrófono": a step-by-step check that the tablet hears the real piano.
 //  1. secure connection  2. mic permission  3. sound reaches the app (level meter)  4. notes are recognized
-import { h, topbar, bigButton } from '../ui.js';
+import { h, topbar, bigButton, checkStep } from '../ui.js';
 import { settings } from '../settings.js';
 import { syncInputs, inputStatus, onNote } from '../input/index.js';
 import { midiConnected } from '../input/midi.js';
@@ -13,32 +13,25 @@ const OK = '✅';
 const BAD = '❌';
 const WAIT = '⏳';
 
-function step(n, title) {
-  const icon = h('span', { class: 'check-icon' }, WAIT);
-  const body = h('div', { class: 'check-body' });
-  const el = h('section', { class: 'check' }, icon, h('div', null, h('h3', null, `${n}. ${title}`), body));
-  return { el, icon, body, set: (i) => (icon.textContent = i) };
-}
-
 export function micTest(root, signal) {
-  const stage = h('main', { class: 'stage mictest' });
+  const stage = h('main', { class: 'stage checks-stage' });
   root.append(h('div', { class: 'screen game' }, topbar('🎤 Probar el micrófono', '#/ajustes'), stage));
   mountKeyboard(root.firstChild, signal);
 
   // 1. secure connection
-  const s1 = step(1, 'Conexión segura');
+  const s1 = checkStep(1, 'Conexión segura');
   const secure = window.isSecureContext && !!navigator.mediaDevices?.getUserMedia;
   s1.set(secure ? OK : BAD);
   s1.body.append(secure ? 'Bien: el sitio se abrió con https://' : 'El micrófono solo funciona con https://. Abre https://saiberz.github.io/mi-piano/');
 
   // 2. permission
-  const s2 = step(2, 'Permiso del micrófono');
+  const s2 = checkStep(2, 'Permiso del micrófono');
   const s2text = h('p');
   const startBtn = bigButton('🎤 Activar micrófono', start, 'primary');
   s2.body.append(s2text, startBtn);
 
   // 3. sound level
-  const s3 = step(3, '¿Llega el sonido?');
+  const s3 = checkStep(3, '¿Llega el sonido?');
   const fill = h('div', { class: 'meter-fill' });
   const line = h('div', { class: 'meter-line' });
   const levelText = h('p', null, 'Habla o toca el piano: la barra verde debe moverse y pasar la línea.');
@@ -50,7 +43,7 @@ export function micTest(root, signal) {
     h('label', { class: 'opt col' }, 'Sensibilidad (si la barra no pasa la línea, súbela)', sens));
 
   // 4. notes
-  const s4 = step(4, '¿Reconoce las notas?');
+  const s4 = checkStep(4, '¿Reconoce las notas?');
   const big = h('div', { class: 'mic-note' }, '…');
   const hz = h('div', { class: 'mic-hz' }, ' ');
   const targets = WHITE_C4_C5.slice(0, 7);

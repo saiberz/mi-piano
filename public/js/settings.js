@@ -35,6 +35,14 @@ export const settings = {
     localStorage.setItem(SKEY, JSON.stringify(current));
     window.dispatchEvent(new CustomEvent('settings-changed', { detail: current }));
   },
+  // From a copy: only values of the right type. The microphone and cable depend on the device, so they stay.
+  restore(saved) {
+    const patch = {};
+    for (const [k, v] of Object.entries(DEFAULTS)) {
+      if (k !== 'mic' && k !== 'midi' && saved[k] != null && typeof saved[k] === typeof v) patch[k] = saved[k];
+    }
+    this.set(patch);
+  },
 };
 
 // A phrase's words: the family's own if they typed them, or the song's.
@@ -133,6 +141,13 @@ export const prog = {
     progress.mastery = progress.mastery || {};
     const n = progress.mastery[pcNum] || 0;
     progress.mastery[pcNum] = ok ? Math.min(n + 1, MASTERED + 4) : Math.max(0, Math.min(n, MASTERED) - 3);
+    saveProgress();
+  },
+  // Could this be saved progress? Every part it has must be of the right type.
+  fits: (p) => !!p && typeof p === 'object' && !Array.isArray(p)
+    && Object.entries(NO_PROGRESS()).every(([k, v]) => p[k] === undefined || (p[k] !== null && typeof p[k] === typeof v && !Array.isArray(p[k]))),
+  restore(saved) {
+    progress = { ...NO_PROGRESS(), ...saved };
     saveProgress();
   },
   reset() {

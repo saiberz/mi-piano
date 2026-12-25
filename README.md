@@ -13,6 +13,8 @@ A Spanish piano-learning site for a 6-year-old beginner. Static files only (`pub
 - **Games**: El tambor (repeat a rhythm on any key, at his own speed), ¿Qué suena? (high or low, then which note), ¿Dónde está? (memorize the notes), Simón dice, guided songs, free play
 - **No stickers needed**: notes are taught by black-key landmarks. Each note's name on the screen keys fades out as he masters it and comes back if he starts making mistakes.
 - **Inputs**: tapping the screen keys always works. In ⚙️ Ajustes (hold the button 3 s) you can turn on the **microphone** (listens to the real piano) or a **USB-MIDI** keyboard (USB-OTG cable).
+- **Probar el cable** (in Ajustes) checks the USB piano step by step and says what to try if something fails.
+- **Copia de su progreso** (in Ajustes) saves his progress to a file and brings it back. Otherwise it lives only in the tablet's browser.
 - In Ajustes, set the real keyboard's **lowest key** so the on-screen piano matches it.
 
 ## Checks

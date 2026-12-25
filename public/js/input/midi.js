@@ -11,10 +11,11 @@ export function midiDeviceNames() {
   return access ? [...access.inputs.values()].map((i) => i.name) : [];
 }
 
-// Is a real USB piano plugged in? (Some systems list virtual ports that aren't one.)
-export function midiConnected() {
-  return !!access && [...access.inputs.values()].some((i) => i.state === 'connected' && !/through|virtual|iac/i.test(i.name || ''));
+// Real USB pianos plugged in. (Some systems list virtual ports that aren't one.)
+export function pianoNames() {
+  return access ? [...access.inputs.values()].filter((i) => i.state === 'connected' && !/through|virtual|iac/i.test(i.name || '')).map((i) => i.name || 'Piano USB') : [];
 }
+export const midiConnected = () => pianoNames().length > 0;
 
 function attach() {
   for (const input of access.inputs.values()) {

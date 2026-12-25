@@ -259,15 +259,16 @@ h1, h2, h3 { margin: 0; }
 
 .key.black .played { top: 30%; }
 
-/* mic test */
-.mictest { align-items: flex-start; }
+/* mic and cable tests */
+.checks-stage { align-items: flex-start; }
 .checks { text-align: left; display: grid; gap: 14px; }
 .check { display: flex; gap: 14px; align-items: flex-start; border-bottom: 1px solid #eee; padding-bottom: 12px; }
 .check:last-child { border-bottom: 0; }
 .check h3 { font-size: 20px; margin-bottom: 4px; }
 .check p { margin: 4px 0; font-size: 17px; line-height: 1.45; }
 .check-icon { font-size: 30px; line-height: 1; }
-.check-body { font-size: 17px; }
+.check-body { font-size: 17px; line-height: 1.45; }
+.check-body ul { margin: 4px 0; padding-left: 22px; }
 .checks .meter { position: relative; height: 26px; border-radius: 13px; }
 .meter-fill.loud { background: var(--good); }
 .meter-fill:not(.loud):not(.muted) { background: #86efac; }
@@ -276,7 +277,7 @@ h1, h2, h3 { margin: 0; }
 .checks .mic-hz { text-align: center; }
 .test-chip { --c: #999; padding: 8px 14px; border-radius: 14px; font-weight: 900; font-size: 20px; background: #eee; color: #aaa; border: 3px dashed #ccc; }
 .test-chip.on { background: var(--c); color: #fff; border: 3px solid transparent; text-shadow: 0 1px 2px #0006; animation: pop .3s; }
-.stage.mictest ~ .kb-wrap { height: 24vh; min-height: 120px; }
+.stage.checks-stage ~ .kb-wrap { height: 24vh; min-height: 120px; }
 
 /* ---------- printable song sheets: one A4 page per song ---------- */
 .print-bar { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 16px 0; text-align: center; }
@@ -424,3 +425,8 @@ h1, h2, h3 { margin: 0; }
 .drum-block.on { background: #fde68a; transform: scale(1.06); }
 .drum-block.good { background: #bbf7d0; }
 .drum-block.bad { background: #fed7aa; }
+
+/* copy of his progress */
+.btn[hidden] { display: none; }
+.settings .row { justify-content: flex-start; flex-wrap: wrap; margin-bottom: 14px; }
+.backup-result:not(:empty) { margin-top: 14px; padding: 6px 14px 14px; border-radius: 16px; background: #fff8db; }

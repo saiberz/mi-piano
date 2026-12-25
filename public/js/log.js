@@ -40,7 +40,11 @@ export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMont
 export const practiceLog = () => data;
 
 export function clearLog() {
-  data = EMPTY();
+  restoreLog(EMPTY());
+}
+
+export function restoreLog(saved) {
+  data = { ...EMPTY(), ...saved };
   session = null;
   save();
 }

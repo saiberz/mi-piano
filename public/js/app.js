@@ -2,6 +2,8 @@
 import { menu, lessonsList, songsList, stickers, settingsScreen, adultsOnly } from './screens.js';
 import { T } from './i18n.js';
 import { micTest } from './modes/mictest.js';
+import { cableTest } from './modes/cabletest.js';
+import { backupScreen } from './modes/backup.js';
 import { lessonScreen } from './modes/lesson.js';
 import { songPath, songStep } from './modes/songpath.js';
 import { freePlay, simonGame, practice } from './modes/play.js';
@@ -38,7 +40,9 @@ const routes = [
   [/^#\/stickers$/, stickers],
   [/^#\/ajustes$/, adultsOnly(T.settings, settingsScreen)],
   [/^#\/avance$/, adultsOnly('Su avance', progressScreen)],
+  [/^#\/copia$/, adultsOnly('Copia de su progreso', backupScreen)],
   [/^#\/mic$/, micTest],
+  [/^#\/cable$/, cableTest],
 ];
 
 const app = document.getElementById('app');

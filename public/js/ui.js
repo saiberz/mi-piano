@@ -92,6 +92,14 @@ export function bigButton(label, onClick, cls = '') {
   return h('button', { class: `btn ${cls}`, onClick }, label);
 }
 
+// One step of a test screen (microphone, cable): an icon, a title and what it found.
+export function checkStep(n, title) {
+  const icon = h('span', { class: 'check-icon' }, '⏳');
+  const body = h('div', { class: 'check-body' });
+  const el = h('section', { class: 'check' }, icon, h('div', null, h('h3', null, `${n}. ${title}`), body));
+  return { el, body, set: (i) => (icon.textContent = i) };
+}
+
 // Right-hand finger numbers, highlighting the ones in use.
 export function hand(fingersOn = []) {
   const names = ['pulgar', 'índice', 'medio', 'anular', 'meñique'];

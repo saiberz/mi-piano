@@ -132,7 +132,7 @@ for (const g of ['practica', 'leer', 'rana', 'simon', 'tambor', 'oido']) activit
 
 check('screens', async () => {
   for (const progress of [DONE, {}]) {
-    for (const hash of ['', '#/hoy', '#/lecciones', '#/canciones', '#/cancion/bollitos', '#/hoja', '#/libre', '#/stickers', '#/ajustes', '#/avance', '#/mic']) {
+    for (const hash of ['', '#/hoy', '#/lecciones', '#/canciones', '#/cancion/bollitos', '#/hoja', '#/libre', '#/stickers', '#/ajustes', '#/avance', '#/mic', '#/cable', '#/copia']) {
       const { page, errors, close } = await open(hash, { progress });
       await page.waitForTimeout(150);
       const text = await page.locator('#app').innerText();
@@ -242,6 +242,87 @@ check('piano by cable', async () => {
     });
     const heard = await page.locator('.trail .chip-name').allInnerTexts();
     if (heard.join(' ') !== 'Mi Sol') throw new Error(`heard: ${heard.join(' ')}`);
+    if (errors.length) throw new Error(errors.join('\n'));
+  } finally {
+    await close();
+  }
+});
+
+check('cable test, from no permission to notes', async () => {
+  const { page, errors, close } = await open('', { speed: 1 });
+  const step = (n) => page.locator('.check').nth(n - 1);
+  const expect = (n, icon, text) => step(n).filter({ hasText: icon }).filter({ hasText: text }).waitFor({ timeout: 3000 });
+  try {
+    await page.addInitScript(() => {
+      const piano = { name: 'Digital Keyboard', state: 'connected', onmidimessage: null };
+      const access = { inputs: new Map([['0', { name: 'Midi Through Port-0', state: 'connected' }]]), onstatechange: null };
+      let asked = 0;
+      navigator.requestMIDIAccess = async () => {
+        if (!asked++) throw new DOMException('no', 'NotAllowedError');
+        return access;
+      };
+      window.plug = () => { access.inputs.set('1', piano); access.onstatechange(); };
+      window.press = (note) => piano.onmidimessage({ data: [0x90, note, 80] });
+    });
+    await page.goto(`${URL_}?cabletest#/cable`);
+    await expect(1, '✅', 'Bien');
+    await page.getByRole('button', { name: 'Activar el cable' }).click();
+    await expect(2, '❌', 'no dio permiso');
+    await page.getByRole('button', { name: 'Activar el cable' }).click();
+    await expect(2, '✅', 'activado');
+    if (await page.getByRole('button', { name: 'Activar el cable' }).count()) throw new Error('the button stays');
+    await expect(3, '❌', 'USB TO HOST'); // a virtual port isn't a piano
+    await page.evaluate(() => plug());
+    await expect(3, '✅', 'Digital Keyboard');
+    await page.evaluate(() => press(61));
+    await expect(4, '🙂', 'negra');
+    await page.evaluate(() => [36, 50, 52, 53, 55, 57, 95].forEach(press));
+    await expect(4, '✅', '¡Listo!');
+    if (errors.length) throw new Error(errors.join('\n'));
+  } finally {
+    await close();
+  }
+});
+
+check('copy of his progress: save, lose, bring back, undo', async () => {
+  const { page, errors, close } = await open('#/cancion/bollitos/3', { speed: 20 });
+  const stored = () => page.evaluate(() => ['progress', 'log', 'settings'].map((k) => localStorage.getItem(`mipiano.${k}`)));
+  const file = page.locator('input[type=file]');
+  try {
+    await playToTheEnd(page);
+    await page.evaluate(async () => (await import('./js/settings.js')).settings.set({ name: 'Prueba', midi: false }));
+    await page.evaluate(() => (location.hash = '#/copia'));
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByText('Guardar en este aparato').click()]);
+    const copy = fs.readFileSync(await download.path());
+    if (!/^mi-piano-\d{4}-\d\d-\d\d\.txt$/.test(download.suggestedFilename())) throw new Error(download.suggestedFilename());
+    await page.waitForTimeout(200); // the log is saved a moment later
+    const before = await stored();
+
+    // everything lost: another browser
+    await page.evaluate(() => { localStorage.clear(); localStorage.setItem('mipiano.progress', '{}'); });
+    await page.reload();
+    const empty = JSON.stringify(await page.evaluate(async () => (await import('./js/settings.js')).prog.get()));
+    const upload = (text) => file.setInputFiles({ name: 'x.txt', mimeType: 'text/plain', buffer: Buffer.from(text) });
+    for (const bad of ['hola', '{}', 'null', '{"app":"mipiano","format":1,"date":1,"progress":{"songs":5},"settings":{},"log":{"days":{},"notes":{},"sessions":[]}}']) {
+      await upload(bad);
+      await page.getByText('no es una copia').waitFor({ timeout: 3000 });
+      await page.evaluate(() => document.querySelector('.backup-result').replaceChildren());
+    }
+    await upload(copy);
+    await page.getByText('reemplaza todo').waitFor({ timeout: 3000 });
+    if (JSON.stringify(JSON.parse((await stored())[0])) !== '{}') throw new Error('changed before asking');
+    await page.getByText('Usar esta copia').click();
+    const after = await stored();
+    const same = (a, b) => JSON.stringify(Object.entries(JSON.parse(a)).sort()) === JSON.stringify(Object.entries(JSON.parse(b)).sort());
+    if (!before.every((x, i) => same(x, after[i]))) throw new Error(`not the same:\n${before}\n${after}`);
+    await page.reload(); // still there next time
+    if (!same((await stored())[0], before[0]) || !same((await stored())[1], before[1])) throw new Error('lost after reloading');
+
+    await page.evaluate(async () => (await import('./js/settings.js')).prog.reset());
+    await upload(copy);
+    await page.getByText('Usar esta copia').click();
+    await page.getByText('Deshacer').click();
+    if (!same((await stored())[0], empty)) throw new Error('undo did not work');
     if (errors.length) throw new Error(errors.join('\n'));
   } finally {
     await close();
