@@ -48,19 +48,19 @@ export const SONGS = [
     ],
   },
   {
-    id: 'pollitos', title: 'Los pollitos dicen', emoji: '🐥', level: 2,
-    // Sung differently from place to place; this is the version of that songbook.
-    source: 'https://www.imageneseducativas.com/wp-content/uploads/2019/09/CANCIONERO-INFANTIL_Parte1.pdf',
-    chords: ['C:4', 'F:2 C:2', 'F:2 C:2', 'G:2 C:2', 'C:4', 'F:2 C:2', 'F:2 C:2', 'G:2 C:2'],
+    id: 'pollitos', title: 'Los pollitos dicen', emoji: '🐥', level: 3,
+    // Sung differently from place to place: the family chose this version.
+    source: 'https://www.mamalisa.com/?t=es&p=550',
+    chords: ['C:2 Am:2', 'F:1 G:1 C:2', 'Am:2 G:2', 'G:2 C:2', 'C:2 Am:2', 'F:1 G:1 C:2', 'Am:2 G:2', 'G:2 C:2'],
     phrases: [
-      { lyric: 'Los pollitos dicen', notes: [[C4, .5], [D4, .5], [E4, .5], [F4, .5], G4, G4] },
-      { lyric: 'pío, pío, pío', notes: [[A4, .5], [A4, .5], [A4, .5], [A4, .5], G4, G4] },
-      { lyric: 'cuando tienen hambre', notes: [[F4, .5], [F4, .5], [F4, .5], [F4, .5], E4, E4] },
-      { lyric: 'cuando tienen frío', notes: [[D4, .5], [D4, .5], [D4, .5], [D4, .5], C4, C4] },
-      { lyric: 'La gallina busca', notes: [[C4, .5], [D4, .5], [E4, .5], [F4, .5], G4, G4] },
-      { lyric: 'el maíz y el trigo', notes: [[A4, .5], [A4, .5], [A4, .5], [A4, .5], G4, G4] },
-      { lyric: 'les da la comida', notes: [[F4, .5], [F4, .5], [F4, .5], [F4, .5], E4, E4] },
-      { lyric: 'y les presta abrigo', notes: [[D4, .5], [D4, .5], [D4, .5], [D4, .5], C4, C4] },
+      { lyric: 'Los pollitos dicen', notes: [[C4, .5], [G3, .5], [C4, .5], [D4, .5], E4, E4] },
+      { lyric: 'pío, pío, pío', notes: [[D4, .5], [F4, .5], [E4, .5], [D4, .5], C4, C4] },
+      { lyric: 'cuando tienen hambre', notes: [[C4, .5], [B3, .5], [A3, .5], [G3, .5], D4, D4] },
+      { lyric: 'cuando tienen frío', notes: [[G3, .5], [G3, .5], [A3, .5], [B3, .5], C4, C4] },
+      { lyric: 'La gallina busca', notes: [[C4, .5], [G3, .5], [C4, .5], [D4, .5], E4, E4] },
+      { lyric: 'el maíz y el trigo', notes: [[D4, .5], [F4, .5], [E4, .5], [D4, .5], C4, C4] },
+      { lyric: 'les da la comida', notes: [[C4, .5], [B3, .5], [A3, .5], [G3, .5], D4, D4] },
+      { lyric: 'y les presta abrigo', notes: [[G3, .5], [G3, .5], [A3, .5], [B3, .5], C4, C4] },
     ],
   },
   {
