@@ -66,7 +66,8 @@ function noteShape(m, beats, fill) {
 }
 
 // items: [{ m, beats }]. hidden: positions shown as "?" until played or revealed.
-export function createStaff(items, { hidden = new Set() } = {}) {
+// fingerOf: note => finger number to show above it.
+export function createStaff(items, { hidden = new Set(), fingerOf } = {}) {
   let x = LEFT + 16;
   const xs = items.map(({ m, beats }) => {
     if (isBlack(m)) x += 12; // room for the sharp
@@ -106,6 +107,7 @@ export function createStaff(items, { hidden = new Set() } = {}) {
       }
       const level = always || helped.has(k) ? 0 : prog.readLevel(m);
       g.replaceChildren(noteShape(m, beats, level < 2 ? color(m) : INK));
+      if (fingerOf) g.append(s('circle', { cy: 22, r: 13, fill: '#ede9fe' }), s('text', { y: 28, class: 'staff-finger' }, fingerOf(m)));
       if (level < 1) g.append(s('text', { y: NAME_Y, class: 'staff-name' }, noteName(m)));
     });
     cursor.style.display = current < items.length ? '' : 'none';

@@ -8,6 +8,10 @@
     "start": "node server.mjs",
     "certs": "bash scripts/setup-certs.sh",
     "icons": "node scripts/make-icons.mjs",
-    "voice": "node scripts/make-voice.mjs"
+    "voice": "node scripts/make-voice.mjs",
+    "check": "node scripts/data-check.mjs && node scripts/judge-check.mjs && node scripts/ui-check.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.1"
   }
 }

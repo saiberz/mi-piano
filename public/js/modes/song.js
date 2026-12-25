@@ -8,7 +8,7 @@ import { noteName, playedText, hint } from '../notes.js';
 import { prog, lyricOf } from '../settings.js';
 import { createStaff } from '../staff.js';
 
-const BEAT = 0.5; // seconds per beat when the site plays the song
+export const BEAT = 0.5; // seconds per beat when the site plays the song
 const HINT_MS = 5000; // stuck this long: say where the note lives
 const GLOW_MS = 10000; // still stuck: light up the key
 
@@ -22,8 +22,14 @@ export function flatten(song) {
   return out;
 }
 
+// Finger for each note, for songs that fit under one still hand (Do to Sol). null for the others.
+export function fingerOf(song) {
+  const FINGERS = { 60: 1, 62: 2, 64: 3, 65: 4, 67: 5 };
+  return flatten(song).every((n) => FINGERS[n.m]) ? (m) => FINGERS[m] : null;
+}
+
 // The song's card: title, words and the notes of one phrase at a time.
-function songCard(stage, song, notes, { subtitle, hidden = new Set() }) {
+export function songCard(stage, song, notes, { subtitle, hidden = new Set(), fingerOf, handOf }) {
   const lyric = h('p', { class: 'lyric' });
   const holder = h('div', { class: 'notation' });
   const counter = h('span', { class: 'counter' });
@@ -48,8 +54,8 @@ function songCard(stage, song, notes, { subtitle, hidden = new Set() }) {
         phrase = notes[k].phrase;
         first = notes.findIndex((n) => n.phrase === phrase);
         const items = notes.filter((n) => n.phrase === phrase);
-        lyric.textContent = lyricOf(song, phrase);
-        view = createStaff(items, { hidden: new Set(items.map((_, j) => j).filter((j) => hidden.has(first + j))) });
+        lyric.textContent = `${handOf ? `${handOf(phrase)} ` : ''}${lyricOf(song, phrase)}`;
+        view = createStaff(items, { hidden: new Set(items.map((_, j) => j).filter((j) => hidden.has(first + j))), fingerOf });
         holder.replaceChildren(view.el);
       }
       view.setCurrent(k - first);
@@ -81,11 +87,16 @@ export async function demoPassage(stage, kb, song, { from = 0, to, subtitle } = 
 //  help: 'glow' the next key always glows | 'hint' help only comes when he is stuck
 //  hidden: indexes of notes shown as "?"
 //  listen: offer to hear it first
-export async function playPassage(stage, kb, song, { from = 0, to, help = 'hint', hidden = new Set(), listen = true, subtitle } = {}, signal) {
+//  fingers: show which finger to use (never checked)
+//  hands: 'left' plays it an octave lower; 'alternate' changes hands every phrase
+//  onRight: (index, beats) => called for each right note
+export async function playPassage(stage, kb, song, { from = 0, to, help = 'hint', hidden = new Set(), listen = true, subtitle, fingers = false, hands, onRight } = {}, signal) {
   const notes = flatten(song);
+  const isLeft = (phrase) => hands === 'left' || (hands === 'alternate' && phrase % 2 === 0);
+  const keyOf = (n) => (isLeft(n.phrase) ? n.m - 12 : n.m);
   const end = to ?? notes.length;
   const judge = createJudge(signal);
-  const card = songCard(stage, song, notes, { subtitle, hidden });
+  const card = songCard(stage, song, notes, { subtitle, hidden, fingerOf: fingers && fingerOf(song), handOf: hands && ((p) => (isLeft(p) ? '👈' : '👉')) });
   let mistakes = 0;
   let misses = 0; // on the current note
   let helped = false; // he got a hint for the current note
@@ -104,7 +115,7 @@ export async function playPassage(stage, kb, song, { from = 0, to, help = 'hint'
     card.tip.textContent = `💡 ${hint(notes[i].m)}`;
     card.view().showName(card.local(i));
   };
-  const showKey = () => kb.highlight([notes[i].m]);
+  const showKey = () => kb.highlight([keyOf(notes[i])]);
 
   function show() {
     clearTimers();
@@ -146,7 +157,7 @@ export async function playPassage(stage, kb, song, { from = 0, to, help = 'hint'
 
   show();
   while (i < end) {
-    const { midi, ok } = await judge.next(() => [notes[i].m], { paused: () => demoing });
+    const { midi, ok } = await judge.next(() => [keyOf(notes[Math.min(i, end - 1)])], { paused: () => demoing });
     const n = notes[i];
     // reading practice: only first tries on notes he could see, without help.
     // Repeating the previous note isn't reading.
@@ -155,6 +166,7 @@ export async function playPassage(stage, kb, song, { from = 0, to, help = 'hint'
     if (ok) {
       kb.flash(midi, 'ok');
       stopVoice();
+      onRight?.(i, n.beats);
       i++;
       if (i < end) show();
       continue;
@@ -179,8 +191,9 @@ export async function playPassage(stage, kb, song, { from = 0, to, help = 'hint'
   return mistakes;
 }
 
-// Whole song with the next key always glowing (used inside lessons).
-export function playSong(stage, kb, song, signal) {
-  speak(T.letsPlay(song.title));
-  return playPassage(stage, kb, song, { help: 'glow' }, signal);
+// Whole song, or its first phrases, with the next key always glowing (used inside lessons).
+export function playSong(stage, kb, song, { phrases, hands } = {}, signal) {
+  if (!hands) speak(T.letsPlay(song.title)); // with hands, the step before explains it
+  const to = phrases && flatten(song).findLastIndex((n) => n.phrase < phrases) + 1;
+  return playPassage(stage, kb, song, { help: 'glow', to, hands, listen: !hands }, signal);
 }

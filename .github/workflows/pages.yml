@@ -18,6 +18,12 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      # Nothing is published if an activity freezes or a screen fails.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run check
       - name: Stamp the version shown in Ajustes
         run: echo "export const VERSION = 'v${{ github.run_number }} · $(git log -1 --format=%cs) · $(git rev-parse --short=7 HEAD)';" > public/js/version.js
       - uses: actions/configure-pages@v5

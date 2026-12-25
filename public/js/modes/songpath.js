@@ -1,11 +1,12 @@
 // Learning a song in 4 steps: listen, learn it in parts, read it, and play it with hidden notes.
-import { h, sleep, speak, topbar, starsRow, bigButton } from '../ui.js';
+import { h, sleep, speak, topbar, starsRow, bigButton, hand } from '../ui.js';
 import { songById } from '../lessons/data.js';
-import { prog, starsFor } from '../settings.js';
+import { prog, settings, starsFor } from '../settings.js';
 import { T, pick, PRAISE } from '../i18n.js';
 import { gameLayout } from './lesson.js';
 import { finishScreen } from './finish.js';
-import { demoPassage, playPassage, flatten } from './song.js';
+import { demoPassage, playPassage, flatten, fingerOf } from './song.js';
+import { duetStep, rhythmStep } from './together.js';
 
 const STEPS = [
   { emoji: '👂', title: 'Escucha', text: 'Oye la canción y mira las notas', run: listenStep },
@@ -13,6 +14,13 @@ const STEPS = [
   { emoji: '👀', title: 'Lee y toca', text: 'Toda la canción mirando las notas', run: readStep },
   { emoji: '🎩', title: 'Notas mágicas', text: 'Algunas notas se esconden', run: magicStep },
 ];
+
+// Steps 5 and 6: playing with the tablet. They open once he can play the whole song (step 3).
+const EXTRAS = [
+  { emoji: '🤝', title: T.duet, text: 'Tú tocas y la tableta te acompaña', run: duetStep },
+  { emoji: '🥁', title: T.rhythm, text: 'Toca siguiendo las luces', run: rhythmStep },
+];
+const EXTRAS_AFTER = 3;
 
 export function songPath(root, signal, id) {
   const song = songById(id);
@@ -32,26 +40,43 @@ export function songPath(root, signal, id) {
         h('span', { class: 'item-emoji' }, open ? s.emoji : '🔒'),
         h('span', { class: 'item-title' }, s.title, h('small', null, s.text)),
         i < done && h('span', { class: 'step-done' }, '✅'));
+    }),
+    EXTRAS.map((s, i) => {
+      const n = STEPS.length + i + 1;
+      const open = done >= EXTRAS_AFTER;
+      return h('a', {
+        class: `item extra ${open ? '' : 'locked'}`,
+        href: open ? `#/cancion/${id}/${n}` : null,
+        onClick: open ? null : () => speak(T.stepLocked),
+      },
+        h('span', { class: 'item-emoji' }, open ? s.emoji : '🔒'),
+        h('span', { class: 'item-title' }, s.title, h('small', null, s.text)),
+        prog.extraDone(id, n) && h('span', { class: 'step-done' }, '✅'));
     }))));
 }
 
 export async function songStep(root, signal, id, num) {
   const song = songById(id);
   const n = Number(num);
-  const step = STEPS[n - 1];
+  const extra = n > STEPS.length;
+  const step = [...STEPS, ...EXTRAS][n - 1];
   if (!song || !step) return (location.hash = '#/canciones');
-  if (n - 1 > prog.songSteps(id)) return (location.hash = `#/cancion/${id}`);
+  if ((extra ? EXTRAS_AFTER : n - 1) > prog.songSteps(id)) return (location.hash = `#/cancion/${id}`);
   const { stage, kb } = gameLayout(root, signal, `${step.emoji} ${song.title}`, `#/cancion/${id}`);
 
-  const mistakes = await step.run(stage, kb, song, signal); // null: nothing to score
-  prog.finishSongStep(id, n);
+  // mistakes, null (nothing to score) or { stars, text, advice }
+  const result = await step.run(stage, kb, song, signal, startCard);
+  if (extra) prog.finishExtra(id, n);
+  else prog.finishSongStep(id, n);
+  if (n === 6) return showRhythm(stage, id, song, result);
+  const mistakes = result;
   const hadSticker = prog.stars('songs', id) > 0;
   const scored = mistakes !== null;
   if (scored) {
     prog.setStars('songs', id, starsFor(mistakes));
     prog.songPlayed(id, mistakes);
   }
-  const next = STEPS[n];
+  const next = STEPS[n] || EXTRAS[n - STEPS.length];
   finishScreen(stage, {
     stars: scored ? starsFor(mistakes) : null,
     sticker: scored ? song.emoji : step.emoji,
@@ -65,13 +90,24 @@ export async function songStep(root, signal, id, num) {
   });
 }
 
+function showRhythm(stage, id, song, { stars, text, advice }) {
+  finishScreen(stage, {
+    stars, text, advice, sticker: song.emoji,
+    buttons: [
+      [`↺ ${T.again}`, () => window.dispatchEvent(new Event('hashchange')), 'secondary'],
+      [`🎵 ${T.songs}`, () => (location.hash = '#/canciones'), 'primary'],
+    ],
+  });
+}
+
 // A card that explains the activity and waits for him to start.
-function startCard(stage, emoji, text, signal) {
+function startCard(stage, emoji, text, signal, ...more) {
   return new Promise((resolve) => {
     signal.addEventListener('abort', resolve, { once: true });
     stage.replaceChildren(h('div', { class: 'card intro' },
       h('div', { class: 'big-emoji' }, emoji),
       h('p', { class: 'say' }, text),
+      more,
       h('div', { class: 'row' }, bigButton('▶ ¡Vamos!', resolve, 'primary'))));
     speak(text);
   }).then(() => signal.throwIfAborted());
@@ -126,8 +162,11 @@ async function partsStep(stage, kb, song, signal) {
 }
 
 async function readStep(stage, kb, song, signal) {
-  await startCard(stage, '👀', T.songRead, signal);
-  return playPassage(stage, kb, song, {}, signal);
+  // Finger numbers only on songs he already finished with any finger. They are never checked.
+  const fingers = settings.get().fingers && prog.stars('songs', song.id) > 0 && !!fingerOf(song);
+  if (fingers) await startCard(stage, '🖐️', T.fingersTip, signal, hand([1, 2, 3, 4, 5]));
+  else await startCard(stage, '👀', T.songRead, signal);
+  return playPassage(stage, kb, song, { fingers }, signal);
 }
 
 async function magicStep(stage, kb, song, signal) {

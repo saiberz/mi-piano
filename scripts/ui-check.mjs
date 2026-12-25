@@ -1,0 +1,194 @@
+// Opens every screen in Chrome and plays every activity to the end, much faster than real time.
+// Fails on any error, frozen activity or sentence without a voice clip.
+//   node scripts/ui-check.mjs            everything
+//   node scripts/ui-check.mjs elisa      only checks whose name contains "elisa"
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright-core';
+import { LESSONS, SONGS } from '../public/js/lessons/data.js';
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
+const SPEED = 20;
+const TABS = 5;
+const LIMIT_MS = 90000; // real time for one activity
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.m4a': 'audio/mp4' };
+
+// Like GitHub Pages: static files, with byte ranges for audio.
+const server = http.createServer((req, res) => {
+  const name = new URL(req.url, 'http://x').pathname.replace(/\/$/, '/index.html');
+  const file = path.join(ROOT, path.normalize(name));
+  if (!file.startsWith(ROOT) || !fs.existsSync(file)) return res.writeHead(404).end();
+  const body = fs.readFileSync(file);
+  const type = { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' };
+  const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
+  if (!range) return res.writeHead(200, type).end(body);
+  const to = range[2] ? Number(range[2]) : body.length - 1;
+  res.writeHead(206, { ...type, 'Content-Range': `bytes ${range[1]}-${to}/${body.length}` }).end(body.subarray(Number(range[1]), to + 1));
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const URL_ = `http://127.0.0.1:${server.address().port}/`;
+
+// Everything open, as if he had finished it all.
+const DONE = {
+  lessons: Object.fromEntries(LESSONS.map((l) => [l.id, 1])),
+  songs: Object.fromEntries(SONGS.map((s) => [s.id, 1])),
+  songPath: Object.fromEntries(SONGS.map((s) => [s.id, 4])),
+};
+
+// Chrome if it's installed (GitHub has it), or Playwright's own Chromium: npx playwright-core install chromium
+const args = ['--autoplay-policy=no-user-gesture-required', '--mute-audio'];
+const browser = await chromium.launch({ channel: 'chrome', args }).catch(() => chromium.launch({ args }));
+
+async function open(hash, { progress = DONE, speed = SPEED, sw = false } = {}) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: sw ? 'allow' : 'block' });
+  await context.addInitScript(({ progress, speed }) => {
+    if (!localStorage.getItem('mipiano.progress')) localStorage.setItem('mipiano.progress', JSON.stringify(progress));
+    sessionStorage.setItem('mipiano.gate', '1');
+    if (speed === 1) return;
+    const { setTimeout: st, setInterval: si } = window;
+    const now = performance.now.bind(performance);
+    window.setTimeout = (f, ms = 0, ...a) => st(f, ms / speed, ...a);
+    window.setInterval = (f, ms = 0, ...a) => si(f, ms / speed, ...a);
+    performance.now = () => now() * speed;
+  }, { progress, speed });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => (m.type() === 'error' || /No voice clip/.test(m.text())) && errors.push(m.text()));
+  await page.goto(URL_ + hash);
+  return { page, errors, close: () => context.close() };
+}
+
+// Plays like a child who gets some notes wrong. Resolves at the end screen.
+function playToTheEnd(page) {
+  return page.evaluate(async (limit) => {
+    const { emit } = await import('./js/input/index.js');
+    const { expecting } = await import('./js/log.js');
+    const timing = /\/6$/.test(location.hash);
+    const wait = (ms) => new Promise((r) => { const c = new MessageChannel(); const t = Date.now() + ms; const go = () => (Date.now() >= t ? r() : c.port2.postMessage(0)); c.port1.onmessage = go; go(); });
+    const deadline = Date.now() + limit;
+    let last = 0;
+    let count = 0;
+    while (Date.now() < deadline) {
+      if (document.querySelector('.card.finish')) return count;
+      const now = expecting();
+      if (now && now.id !== last) {
+        last = now.id;
+        const [note] = now.notes;
+        count++;
+        if (!timing) await wait(15);
+        if (count % 7 === 0 && !timing) {
+          emit(note + 1, 'midi');
+          await wait(25);
+          if (!expecting()) continue;
+          last = expecting().id;
+        }
+        emit(note, 'midi');
+      } else if (!now) document.querySelector('.stage .btn.primary:not(:disabled)')?.click();
+      await wait(timing ? 1 : 5);
+    }
+    throw new Error(`frozen after ${count} notes: ${document.querySelector('.stage')?.innerText.slice(0, 120)}`);
+  }, LIMIT_MS);
+}
+
+const checks = [];
+const check = (name, run) => checks.push({ name, run });
+const activity = (hash, options) => check(hash, async () => {
+  const { page, errors, close } = await open(hash, options);
+  try {
+    const notes = await playToTheEnd(page);
+    if (errors.length) throw new Error(errors.join('\n'));
+    return `${notes} notes`;
+  } catch (e) {
+    throw new Error([e.message.split('\n')[0], ...errors].join('\n     '));
+  } finally {
+    await close();
+  }
+});
+
+for (const s of SONGS) for (const n of [2, 3, 4, 5, 6]) activity(`#/cancion/${s.id}/${n}`);
+for (const s of SONGS) activity(`#/cancion/${s.id}/1`);
+for (const l of LESSONS) activity(`#/leccion/${l.id}`);
+for (const g of ['practica', 'leer', 'rana', 'simon']) activity(`#/${g}`);
+
+check('screens', async () => {
+  for (const progress of [DONE, {}]) {
+    for (const hash of ['', '#/hoy', '#/lecciones', '#/canciones', '#/cancion/bollitos', '#/hoja', '#/libre', '#/stickers', '#/ajustes', '#/avance', '#/mic']) {
+      const { page, errors, close } = await open(hash, { progress });
+      await page.waitForTimeout(150);
+      const text = await page.locator('#app').innerText();
+      await close();
+      if (errors.length || text.length < 20) throw new Error(`${hash}: ${errors.join('\n') || 'empty screen'}`);
+    }
+  }
+});
+
+check('today, from the first day', async () => {
+  const { page, errors, close } = await open('#/hoy', { progress: {} });
+  let steps = 0;
+  while (await page.locator('.today-go').count()) {
+    await page.locator('.today-go').click();
+    await playToTheEnd(page);
+    await page.locator('.card.finish .btn.primary').click();
+    await page.waitForFunction(() => location.hash === '#/hoy' && document.querySelector('.today'));
+    if (++steps > 4) throw new Error('the session never ends');
+  }
+  const log = await page.evaluate(async () => (await import('./js/log.js')).practiceLog());
+  await close();
+  if (errors.length) throw new Error(errors.join('\n'));
+  if (steps < 2 || log.sessions.length < 2) throw new Error(`${steps} steps, ${log.sessions.length} logged`);
+  return `${steps} steps`;
+});
+
+check('offline: site and voices', async () => {
+  const { page, errors, close } = await open('', { sw: true, speed: 1 });
+  const clips = fs.readdirSync(path.join(ROOT, 'voice')).filter((f) => f.endsWith('.m4a'));
+  const saved = () => page.evaluate(async () => (await (await caches.open('mipiano-v1')).keys()).filter((r) => r.url.endsWith('.m4a')).length);
+  for (let tries = 0; (await saved()) < clips.length; tries++) {
+    if (tries > 100) throw new Error(`only ${await saved()} of ${clips.length} clips saved`);
+    await page.waitForTimeout(200);
+  }
+  await page.context().setOffline(true);
+  await page.reload();
+  await page.locator('.tiles').waitFor({ timeout: 5000 });
+  const file = fs.readFileSync(path.join(ROOT, 'voice', clips[0]));
+  const result = await page.evaluate(async (f) => {
+    const res = await fetch(`voice/${f}`, { headers: { Range: 'bytes=100-' } });
+    const size = (await res.arrayBuffer()).byteLength;
+    const a = new Audio(`voice/${f}`);
+    if (!a.canPlayType('audio/mp4; codecs="mp4a.40.2"')) return { status: res.status, size, played: 'this browser has no AAC sound' };
+    const played = await new Promise((resolve) => {
+      a.onended = () => resolve('played');
+      a.onerror = () => resolve('error');
+      a.play();
+    });
+    return { status: res.status, size, played };
+  }, clips[0]);
+  await close();
+  if (errors.length || result.status !== 206 || result.size !== file.length - 100 || result.played === 'error') throw new Error([JSON.stringify(result), ...errors].join('\n'));
+  return `${clips.length} clips, ${result.played}`;
+});
+
+// Several tabs at once.
+const only = process.argv[2] || '';
+const queue = checks.filter((c) => c.name.includes(only));
+const total = queue.length;
+let failed = 0;
+const started = Date.now();
+await Promise.all(Array.from({ length: TABS }, async () => {
+  for (let c = queue.shift(); c; c = queue.shift()) {
+    try {
+      const note = await c.run();
+      console.log(`ok   ${c.name}${note ? ` (${note})` : ''}`);
+    } catch (e) {
+      failed++;
+      console.log(`FAIL ${c.name}\n     ${e.message}`);
+    }
+  }
+}));
+await browser.close();
+server.close();
+console.log(`${total - failed} of ${total} checks passed in ${Math.round((Date.now() - started) / 1000)} s`);
+process.exit(failed || !total ? 1 : 0);

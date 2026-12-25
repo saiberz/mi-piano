@@ -64,10 +64,12 @@ export async function find(stage, kb, step, signal) {
     );
     stage.replaceChildren(card);
     speak(T.play(t.say));
-    kb.highlight(step.hint ? t.notes : [], { allOctaves: !t.single });
+    const exact = t.exact && t.notes.every(kb.has); // the screen piano may not reach that key
+    const allOctaves = !t.single && !exact;
+    kb.highlight(step.hint ? t.notes : [], { allOctaves });
     let firstTry = true;
     for (;;) {
-      const { midi, ok } = await judge.next(() => t.notes);
+      const { midi, ok } = await judge.next(() => t.notes, { exact });
       if (ok) {
         kb.flash(midi, "ok");
         if (t.single && firstTry && !step.hint) {
@@ -96,7 +98,7 @@ export async function find(stage, kb, step, signal) {
         if (firstTry) speak(hint(t.notes[0]));
       }
       firstTry = false;
-      kb.highlight(t.notes, { allOctaves: !t.single });
+      kb.highlight(t.notes, { allOctaves });
     }
   }
   return mistakes;
@@ -150,7 +152,7 @@ export async function simon(stage, kb, step, signal) {
 }
 
 export async function song(stage, kb, step, signal) {
-  return playSong(stage, kb, songById(step.song), signal);
+  return playSong(stage, kb, songById(step.song), step, signal);
 }
 
 export const STEPS = { intro, find, simon, song };

@@ -4,6 +4,7 @@ import { fanfare } from '../audio.js';
 import { WHITE_C4_C5 } from '../notes.js';
 import { prog, starsFor } from '../settings.js';
 import { T, pick, PRAISE } from '../i18n.js';
+import { finishButtons } from '../today.js';
 import { gameLayout } from './lesson.js';
 import { playPassage } from './song.js';
 
@@ -57,6 +58,8 @@ export async function readGame(root, signal) {
     starsRow(starsFor(mistakes)),
     levelUp && h('p', { class: 'say level-up' }, `${T.levelUp} Ahora: ${LEVELS[level].label}`),
     h('div', { class: 'row' },
-      bigButton(`↺ ${T.again}`, () => window.dispatchEvent(new Event('hashchange')), 'primary'),
-      bigButton(`🏠 ${T.menu}`, () => (location.hash = '#/'), 'secondary'))));
+      finishButtons([
+        [`↺ ${T.again}`, () => window.dispatchEvent(new Event('hashchange')), 'primary'],
+        [`🏠 ${T.menu}`, () => (location.hash = '#/'), 'secondary'],
+      ]).map((b) => bigButton(...b)))));
 }

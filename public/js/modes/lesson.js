@@ -6,10 +6,12 @@ import { finishScreen } from './finish.js';
 import { LESSONS, lessonById } from '../lessons/data.js';
 import { prog, starsFor } from '../settings.js';
 import { T } from '../i18n.js';
+import { begin } from '../log.js';
 
 const restart = () => window.dispatchEvent(new Event("hashchange"));
 
 export function gameLayout(root, signal, title, back) {
+  begin(title);
   const stage = h('main', { class: 'stage' });
   root.append(h('div', { class: 'screen game' }, topbar(title, back), stage));
   const kb = mountKeyboard(root.firstChild, signal);

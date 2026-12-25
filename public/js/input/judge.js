@@ -4,6 +4,7 @@
 import { onNote, matches } from './index.js';
 import { micHearing } from './mic.js';
 import { pc } from '../notes.js';
+import { expect, record } from '../log.js';
 
 const TOGETHER_MS = 120; // keys this close in time were pressed together
 const MIC_WRONG_MS = 180; // the mic must still hear a wrong note after this long
@@ -14,10 +15,13 @@ export function createJudge(signal) {
   let last = null; // previous answer: { midi, ok, t }
 
   // getTargets: () => accepted notes, asked on every key press. paused: () => true while playing doesn't count.
-  function next(getTargets, { paused } = {}) {
+  // exact: that very key, except for the mic, which often hears another octave.
+  function next(getTargets, { paused, exact = false } = {}) {
     return new Promise((resolve, reject) => {
       let pending = null; // a wrong note, waiting in case the right one was pressed with it
+      expect(getTargets);
       const stop = () => {
+        expect(null);
         off();
         clearTimeout(pending);
         signal.removeEventListener('abort', onAbort);
@@ -27,6 +31,7 @@ export function createJudge(signal) {
         reject(new DOMException('aborted', 'AbortError'));
       };
       const answer = (midi, ok, t) => {
+        record(getTargets(), midi, ok);
         stop();
         last = { midi, ok, t };
         resolve({ midi, ok });
@@ -36,7 +41,7 @@ export function createJudge(signal) {
         const t = performance.now();
         const since = last ? t - last.t : Infinity;
         if (last?.ok && since < TOGETHER_MS) return;
-        if (matches(midi, getTargets())) return answer(midi, true, t);
+        if (matches(midi, getTargets(), exact && source !== 'mic')) return answer(midi, true, t);
         if (last && pc(midi) === pc(last.midi) && since < DOUBLE_MS) return;
         if (pending) return;
         pending = setTimeout(() => {

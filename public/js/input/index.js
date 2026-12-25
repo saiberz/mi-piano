@@ -16,8 +16,8 @@ export function emit(midi, source) {
 }
 
 // Does the played note count as one of the targets?
-export function matches(midi, targets) {
-  if (settings.get().exactOctave) return targets.includes(midi);
+export function matches(midi, targets, exact = false) {
+  if (exact || settings.get().exactOctave) return targets.includes(midi);
   return targets.some((t) => pc(t) === pc(midi));
 }
 

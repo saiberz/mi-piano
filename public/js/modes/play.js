@@ -7,6 +7,7 @@ import { char, color, noteName, isBlack, WHITE_C4_C5 } from '../notes.js';
 import { prog, MASTERED } from "../settings.js";
 import { T, pick, PRAISE } from '../i18n.js';
 import { gameLayout } from './lesson.js';
+import { finishButtons } from '../today.js';
 
 export function freePlay(root, signal) {
   const { stage, kb } = gameLayout(root, signal, `🎹 ${T.freePlay}`, '#/');
@@ -83,8 +84,10 @@ export async function simonGame(root, signal) {
             h('p', { class: 'say' }, msg),
             h('p', null, 'Era: ', seq.map((m) => noteChip(m))),
             h('div', { class: 'row' },
-              bigButton(`↺ ${T.again}`, () => window.dispatchEvent(new Event('hashchange')), 'primary'),
-              bigButton(`🏠 ${T.menu}`, () => (location.hash = '#/'), 'secondary'),
+              finishButtons([
+                [`↺ ${T.again}`, () => window.dispatchEvent(new Event('hashchange')), 'primary'],
+                [`🏠 ${T.menu}`, () => (location.hash = '#/'), 'secondary'],
+              ]).map((b) => bigButton(...b)),
             ),
           ),
         );
@@ -118,6 +121,8 @@ export async function practice(root, signal) {
     h('p', { class: 'say' }, mistakes === 0 ? '¡Perfecto!' : `${pick(PRAISE)} ¡Cada vez lo haces mejor!`),
     map(),
     h('div', { class: 'row' },
-      bigButton(`↺ ${T.again}`, () => window.dispatchEvent(new Event('hashchange')), 'primary'),
-      bigButton(`🏠 ${T.menu}`, () => (location.hash = '#/'), 'secondary'))));
+      finishButtons([
+        [`↺ ${T.again}`, () => window.dispatchEvent(new Event('hashchange')), 'primary'],
+        [`🏠 ${T.menu}`, () => (location.hash = '#/'), 'secondary'],
+      ]).map((b) => bigButton(...b)))));
 }

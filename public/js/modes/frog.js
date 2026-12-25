@@ -3,10 +3,12 @@
 import { h, sleep, speak, topbar, bigButton, confetti, starsRow } from '../ui.js';
 import { createKeyboard } from '../keyboard.js';
 import { onNote } from '../input/index.js';
+import { begin, expect, record } from '../log.js';
 import { successSound, oopsSound, fanfare } from '../audio.js';
 import { noteName, color, pc, hint, playedText } from '../notes.js';
 import { prog, starsFor } from '../settings.js';
 import { T, pick, PRAISE } from '../i18n.js';
+import { finishButtons } from '../today.js';
 
 const LEVELS = [
   { pcs: [0, 2, 4], label: 'Do, Re, Mi' },
@@ -21,6 +23,7 @@ const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[
 
 export async function frogGame(root, signal) {
   let level = Math.min(prog.get().frogLevel || 0, LEVELS.length - 1);
+  begin('🐸 ¿Qué nota es?');
   const stage = h('main', { class: 'stage frog-stage' });
   root.append(h('div', { class: 'screen game' }, topbar('🐸 ¿Qué nota es?'), stage));
 
@@ -69,7 +72,9 @@ export async function frogGame(root, signal) {
     });
     answers.replaceChildren(...buttons);
 
+    expect(() => [target]);
     function check(p, btn, playedMidi) {
+      record([target], playedMidi ?? LOW + p, p === targetPc);
       if (p === targetPc) {
         buttons.forEach((b) => (b.disabled = true));
         (btn || buttons[options.indexOf(p)])?.classList.add('right');
@@ -77,6 +82,7 @@ export async function frogGame(root, signal) {
         successSound();
         info.replaceChildren(h('div', { class: 'feedback good' }, pick(PRAISE)));
         speak(T.itIs(noteName(target)));
+        expect(null);
         resolveAnswer();
         return;
       }
@@ -119,6 +125,8 @@ export async function frogGame(root, signal) {
     starsRow(stars),
     levelUp && h('p', { class: 'say level-up' }, `${T.levelUp} Ahora: ${LEVELS[level].label}`),
     h('div', { class: 'row' },
-      bigButton(`↺ ${T.again}`, () => window.dispatchEvent(new Event('hashchange')), 'primary'),
-      bigButton(`🏠 ${T.menu}`, () => (location.hash = '#/'), 'secondary'))));
+      finishButtons([
+        [`↺ ${T.again}`, () => window.dispatchEvent(new Event('hashchange')), 'primary'],
+        [`🏠 ${T.menu}`, () => (location.hash = '#/'), 'secondary'],
+      ]).map((b) => bigButton(...b)))));
 }

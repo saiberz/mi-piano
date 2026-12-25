@@ -41,6 +41,22 @@ export const T = {
   readGame: 'Lee las notas y tócalas en tu piano',
   remember: '¿Te acuerdas de esta canción?',
   levelUp: '¡Subiste de nivel!',
+  today: '¡A tocar!',
+  todayIntro: 'Esto es lo de hoy. Toca el botón grande para empezar',
+  todayGo: '¡Sigue con lo que falta!',
+  todayDone: '¡Listo por hoy! Ahora toca lo que tú quieras',
+  toRemember: 'Para recordar',
+  somethingNew: 'Algo nuevo',
+  aGame: 'Un juego',
+  goOn: 'Seguir',
+  duet: 'A dúo',
+  songDuet: 'Tú tocas la canción y yo te acompaño. Yo te espero',
+  duetCable: 'Para tocar juntos, conecta tu piano con el cable. También puedes tocar en la pantalla',
+  rhythm: 'Con ritmo',
+  songRhythm: 'Toca con las luces: una luz, un tiempo. Si te equivocas, sigue tocando',
+  rhythmFast: 'Vas un poquito rápido. Espera la luz',
+  rhythmSlow: 'Vas un poquito lento. Adelántate un poco',
+  fingersTip: 'Los números son tus dedos: el uno es el pulgar. Si es difícil, usa el dedo que quieras',
 };
 
 export const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];

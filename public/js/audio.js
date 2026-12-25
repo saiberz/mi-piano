@@ -56,6 +56,11 @@ export function playNote(midi, dur = 0.9, delay = 0, volume = 0.35) {
   markSound(delay + dur);
 }
 
+// One beat of the metronome.
+export function tick(strong) {
+  playNote(strong ? 96 : 91, 0.06, 0, 0.2);
+}
+
 export function successSound() {
   [72, 76, 79, 84].forEach((m, i) => playNote(m, 0.35, i * 0.08, 0.18));
 }

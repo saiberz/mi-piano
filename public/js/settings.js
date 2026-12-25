@@ -9,6 +9,7 @@ const DEFAULTS = {
   keyCount: 35,
   labels: "auto", // note names on screen keys: "auto" (fade as he learns) | "always" | "never"
   notation: 'auto', // written notes: "auto" (names, then colors, fade as he learns) | "color"
+  fingers: true, // finger numbers on easy songs he already knows; never judged
   voice: true,
   mic: false,
   midi: false,
@@ -39,7 +40,7 @@ export const settings = {
 // A phrase's words: the family's own if they typed them, or the song's.
 export const lyricOf = (song, i) => current.words[song.id]?.split('\n')[i]?.trim() || song.phrases[i].lyric;
 
-const NO_PROGRESS = () => ({ lessons: {}, songs: {}, simonBest: 0, mastery: {}, songPath: {}, songPart: {}, reading: {}, songReview: {} });
+const NO_PROGRESS = () => ({ lessons: {}, songs: {}, simonBest: 0, mastery: {}, songPath: {}, songPart: {}, songExtra: {}, reading: {}, songReview: {} });
 let progress = load(PKEY, NO_PROGRESS());
 const saveProgress = () => localStorage.setItem(PKEY, JSON.stringify(progress));
 
@@ -95,6 +96,12 @@ export const prog = {
     if (mistakes > 6) box = 0;
     else if (r && overdue(id, now) >= 0) box = Math.min(box + 1, REVIEW_DAYS.length - 1);
     progress.songReview[id] = { last: now, box };
+    saveProgress();
+  },
+  // Playing together (steps 5 and 6): extras, they don't unlock anything.
+  extraDone: (id, n) => !!progress.songExtra[id]?.[n],
+  finishExtra(id, n) {
+    (progress.songExtra[id] ??= {})[n] = true;
     saveProgress();
   },
   songPart: (id) => progress.songPart[id] || 0,

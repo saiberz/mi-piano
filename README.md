@@ -4,6 +4,10 @@ A Spanish piano-learning site for a 6-year-old beginner. Static files only (`pub
 
 - **Lessons**: Conoce tu piano → Do → Do-Re-Mi → Fa-Sol → La-Si-Do → Gran concierto
 - **Songs**: each song has four steps: listen, learn it in parts, read it, and play it with hidden notes. The next key only glows when he is stuck. Finished songs come back for review after a few days.
+- **Playing together**: "A dúo" (the tablet adds chords and waits for him) and "Con ritmo" (a steady beat to follow). With only the microphone the tablet has to stay quiet, so these are best with the USB cable.
+- **¡A tocar!**: one button for a short daily session: something to remember, something new and a game (`public/js/today.js`).
+- **Fingers**: numbers appear on easy songs he already knows. They are never checked.
+- **Su avance** (adults, in ⚙️ Ajustes): practice minutes, hard notes, and what he played next to what was expected. Kept only on the device.
 - **Reading**: songs appear on a staff in color with note names. Names, then colors, fade for each note he reads well. "Lee y toca" gives him new short melodies to read.
 - **Games**: ¿Dónde está? (memorize the notes), Simón dice, guided songs, free play
 - **No stickers needed**: notes are taught by black-key landmarks. Each note's name on the screen keys fades out as he masters it and comes back if he starts making mistakes.
@@ -12,6 +16,9 @@ A Spanish piano-learning site for a 6-year-old beginner. Static files only (`pub
 
 ## Checks
 ```
+npm run check                  # everything below except mic-check; also runs before each deploy
+node scripts/data-check.mjs    # songs, chords and lessons fit together
+node scripts/ui-check.mjs      # opens every screen in Chrome and plays every activity to the end
 node scripts/judge-check.mjs   # accidental key presses (two at once, doubled notes)
 node scripts/mic-check.mjs     # note detection against recorded speech and synthetic piano (macOS)
 ```

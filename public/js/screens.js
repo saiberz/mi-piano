@@ -7,9 +7,11 @@ import { octave, noteName, isBlack } from './notes.js';
 import { syncInputs, inputStatus } from './input/index.js';
 import { midiDeviceNames } from './input/midi.js';
 import { VERSION } from './version.js';
+import { today } from './today.js';
 
 export function menu(root) {
   const s = settings.get();
+  const { items, done } = today();
   const tile = (href, emoji, label, cls) =>
     h('a', { class: `tile ${cls}`, href }, h('span', { class: 'tile-emoji' }, emoji), h('span', null, label));
   root.append(
@@ -21,6 +23,10 @@ export function menu(root) {
           h('a', { class: 'gear', href: '#/ajustes', 'aria-label': T.settings }, '⚙️')),
       ),
       h('p', { class: 'greet' }, `${T.hello(s.name)} ${T.whatToday}`),
+      h('a', { class: 'today-tile', href: '#/hoy' },
+        h('span', { class: 'today-play' }, '▶'),
+        h('b', null, T.today),
+        h('span', { class: 'dots' }, items.map((_, i) => h('span', { class: i < done ? 'done' : i === done ? 'now' : '' })))),
       h('nav', { class: 'tiles' },
         tile('#/lecciones', '📚', T.lessons, 't1'),
         tile('#/canciones', '🎵', T.songs, 't2'),
@@ -105,7 +111,11 @@ export function stickers(root) {
 // ---- Parent area ----
 const versionLine = () => h('p', { class: 'hint version' }, `Versión: ${VERSION}`);
 
-function parentGate(root) {
+// A screen only for adults: hold the button first.
+export const adultsOnly = (title, screen) => (root, signal) =>
+  (sessionStorage.getItem('mipiano.gate') ? screen(root, signal) : parentGate(root, title));
+
+function parentGate(root, title) {
   let timer;
   const bar = h('div', { class: 'gate-bar' });
   const start = (e) => {
@@ -124,7 +134,7 @@ function parentGate(root) {
   };
   root.append(
     h('div', { class: 'screen list' },
-      topbar(`⚙️ ${T.settings}`),
+      topbar(`🔒 ${title}`),
       h('div', { class: 'card intro' },
         h('p', { class: 'say' }, 'Zona de adultos'),
         h('p', null, 'Mantén presionado el botón 3 segundos.'),
@@ -137,7 +147,6 @@ function parentGate(root) {
 }
 
 export function settingsScreen(root, signal) {
-  if (!sessionStorage.getItem('mipiano.gate')) return parentGate(root);
   const s = settings.get();
   const set = (patch) => settings.set(patch);
 
@@ -164,6 +173,7 @@ export function settingsScreen(root, signal) {
     h('div', { class: 'screen list settings' },
       topbar(`⚙️ ${T.settings}`),
       h('div', { class: 'card form' },
+        h('a', { class: 'btn primary small', href: '#/avance' }, '📊 Ver su avance'),
         h('label', { class: 'opt col' }, 'Nombre del niño',
           h('input', { type: 'text', value: s.name, maxlength: 20, onInput: (e) => set({ name: e.target.value.trim() }) })),
 
@@ -189,6 +199,7 @@ export function settingsScreen(root, signal) {
           h('select', { onChange: (e) => set({ notation: e.target.value }) },
             [['auto', 'Pierden el nombre y el color cuando aprende a leerlas (recomendado)'], ['color', 'Siempre con color y nombre']]
               .map(([v, l]) => h('option', { value: v, selected: v === s.notation }, l)))),
+        check('fingers', 'Mostrar qué dedo usar en las canciones fáciles que ya sabe (nunca se corrige)'),
         check('exactOctave', 'Exigir la octava exacta (si no, cualquier Do vale como Do)'),
 
         h('h3', null, 'Letra de las canciones'),
